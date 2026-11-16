@@ -1,9 +1,5 @@
 import { hasComposerModalUnsavedDraft, type ComposerModalData } from './composer-modal-data'
-import { toast } from 'sonner'
-import {
-  formatWorkspaceCreateError,
-  getWorkspaceCreateErrorToastMessage
-} from '@/lib/workspace/creation/workspace-create-error-format'
+import { toastWorkspaceCreateError } from '@/lib/workspace/creation/workspace-create-error-toast'
 import type {
   AgentPickerDraft,
   AgentPickerEntry
@@ -260,7 +256,7 @@ function QuickTabBody({
           linkedWorkItem: cardProps.linkedWorkItem,
           recovery: { ...quickAgentPick, agent: quickAgent, note: cardProps.note }
         }
-        toast.error(getWorkspaceCreateErrorToastMessage(formatWorkspaceCreateError(error)), {
+        toastWorkspaceCreateError(error, {
           action: {
             label: translate('auto.lib.composerCreateHandoff.reopen', 'Reopen'),
             onClick: () => {
