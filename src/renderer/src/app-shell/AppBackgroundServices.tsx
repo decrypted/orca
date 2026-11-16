@@ -11,6 +11,8 @@ import { usePairedMobileDevices } from '../components/mobile/paired-mobile-devic
 import { useBotsEnabled, useHasListedBot, useHasSyncedConnectorBot } from '../lib/bot-catalog'
 import { isPairedWebClientWindow } from './chrome/desktop-window-chrome'
 import { RightSidebarBotBadgeSource } from '../components/right-sidebar/activity-bar/right-sidebar-bot-badge-source-lazy'
+import { appStoreActions } from '@/store/actions'
+import { isPortDetectionEnabled } from '../../../shared/workspace/ports/port-detection-settings'
 
 const DashboardPopoutBridge = lazy(
   () => import('../components/dashboard/popout-bridge/DashboardPopoutBridge')
@@ -61,6 +63,16 @@ const AgentListVerdictPublisher = lazy(
 /** Isolate high-churn subscriptions from App rendering; services outlive their consuming surfaces. */
 export function AppBackgroundServices(): React.JSX.Element {
   const workspaceSessionReady = useAppStoreKey('workspaceSessionReady')
+  const portDetectionEnabled = useAppStoreKey(
+    'settings',
+    (settings) => settings !== null && isPortDetectionEnabled(settings)
+  )
+  useEffect(() => {
+    // Turning detection off unmounts the scanner; its last scan must not stay on screen.
+    if (!portDetectionEnabled) {
+      appStoreActions.setWorkspacePortScan(null)
+    }
+  }, [portDetectionEnabled])
   const dashboardPopoutEnabled = useAppStoreKey(
     'settings',
     (settings) => settings?.experimentalAgentDashboardPopout === true
@@ -92,7 +104,7 @@ export function AppBackgroundServices(): React.JSX.Element {
       <LazyBackgroundService boundaryId="app.background.native-chat-visual-guest-theme">
         <NativeChatVisualGuestThemePublisher />
       </LazyBackgroundService>
-      {workspaceSessionReady ? (
+      {workspaceSessionReady && portDetectionEnabled ? (
         <LazyBackgroundService boundaryId="app.background.workspace-port-scanner">
           <WorkspacePortScanner />
         </LazyBackgroundService>
