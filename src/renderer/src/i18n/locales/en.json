@@ -572,6 +572,7 @@
     },
     "newTab": {
       "emptyHint": "Search or enter an address above. Sites you visit, dev servers running in this workspace, and its PR and issue will show up here.",
+      "emptyHintPortDetectionOff": "Search or enter an address above. Sites you visit and this workspace's PR and issue will show up here. Port detection is off, so dev servers won't.",
       "openServerFailed": "Couldn’t open {{address}}",
       "removedFromHistory": "Removed “{{title}}” from history",
       "removeSuggestion": "Remove from history",
@@ -14704,7 +14705,8 @@
         },
         "BrowserLocalhostWorktreeLabelsSetting": {
           "1db3c8b983": "Give each worktree its own localhost URLs to distinguish tabs.",
-          "1af20fbf51": "Localhost worktree labels"
+          "1af20fbf51": "Localhost worktree labels",
+          "needsPortDetection": "Needs port detection, which is off in Advanced."
         },
         "AgentRuntimeSetting": {
           "label": "Agent runtime",
