@@ -6,7 +6,6 @@ import { firstOpenFileById } from '@/store/slices/editor/tabs/workspace-editor-f
 import { useAppStore } from '@/store/index'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import '@/lib/editor/monaco/monaco-setup'
-import { monacoTypographyOptions } from '@/lib/editor/appearance/editor-typography'
 import { useEditorTypography } from '@/lib/editor/appearance/use-editor-typography'
 import { useContextualCopySetup } from '../contextual-copy/useContextualCopySetup'
 import { MonacoGutterContextMenu } from './MonacoGutterContextMenu'
@@ -41,6 +40,7 @@ import {
 } from '@/lib/monaco-languages/plugin-syntax-editor-options'
 import { useMonacoTheme } from '@/lib/editor/appearance/use-monaco-theme'
 import { registerNavigationModelContext } from '@/lib/editor/navigation/monaco-code-navigation'
+import { useMonacoDisplayOptions } from './use-monaco-display-options'
 import { useEditorModelRekeyCarry } from '../model-lifetime/identity/editor-model-rekey-carry'
 import { useUnownedEditorModelDisposal } from '../model-lifetime/retention/use-unowned-editor-model-disposal'
 import { useNewModelLineEnding } from '../model-lifetime/buffer-text/editor-new-model-line-ending'
@@ -129,7 +129,7 @@ export default function MonacoEditor({
   )
   const { setPendingEditorReveal, setEditorCursorLine } = appStoreActions
   const typography = useEditorTypography()
-  const typographyOptions = useMemo(() => monacoTypographyOptions(typography), [typography])
+  const typographyOptions = useMonacoDisplayOptions(typography)
   // Mirrors Monaco's automatic spacing closely enough to size before mount.
   const autoHeightLineHeight = typography.lineHeight || Math.ceil(typography.fontSize * 1.45)
   const unownedModelOwnerKey = useMemo(
@@ -351,7 +351,6 @@ export default function MonacoEditor({
             handleMouseWheel: autoHeightUsesInternalScroll
           }
         : undefined,
-      smoothScrolling: true,
       cursorSmoothCaretAnimation: 'off' as const,
       padding: autoHeight ? { top: 0 } : MONACO_TOP_PADDING,
       find: monacoFindOptions,
