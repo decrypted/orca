@@ -42,6 +42,7 @@ import {
   prepareSshProjectRemoval,
   type ConfirmedSshProjects
 } from '../../workspaces/removal/ssh-target-project-removal'
+import { holdIdleRemoteHosts } from '../../ssh/application/remote-host-auto-connect-hold'
 import {
   requestDesktopBrowserBridgeReconcile,
   setDesktopBrowserBridgeHostStopped
@@ -163,6 +164,7 @@ async function isAbandonedOrcadClaim(target: SshTarget): Promise<boolean> {
 
 function addSshTarget(input: SshTargetCreateInput): SshTargetAddResult {
   const target = getSshTargetRegistryStore()!.addTarget(omitRendererSshTargetGeneration(input))
+  void holdIdleRemoteHosts([target]).catch(() => {})
   const repoReadoptions = takeRepoReadoptions()
   return { target, repoReadoptions }
 }
@@ -284,8 +286,14 @@ export function registerSshTargetCrudHandlers(handle: RegisterSshRequest): void 
   )
 
   handle('ssh:importConfig', async (args?: { reAdopt?: boolean }) => {
+    const known = new Set(
+      getSshTargetRegistryStore()!
+        .listTargets()
+        .map((target) => target.id)
+    )
     const { targets, repoReadoptions } =
       await getSshTargetRegistryStore()!.importFromSshConfig(args)
+    await holdIdleRemoteHosts(targets.filter((target) => !known.has(target.id)))
     return { targets, repoReadoptions: publishRepoReadoptions(repoReadoptions) }
   })
 
