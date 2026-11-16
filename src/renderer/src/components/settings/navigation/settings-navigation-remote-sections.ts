@@ -14,6 +14,7 @@ import { buildSettingsProjectList } from '@/components/settings/navigation/setti
 import { getSettingsGroupSectionId } from '@/components/settings/navigation/settings-project-tree'
 import { groupSettingsCheckoutsByHost } from './settings-checkout-list'
 import { getSshPaneSearchEntries } from '@/components/settings/ssh/ssh-search'
+import { getRemoteHostAutoConnectSearchEntry } from '@/components/settings/remote-host-auto-connect/remote-host-auto-connect-search'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import {
@@ -74,7 +75,13 @@ export function buildRemoteSettingsSections(
             'Work on another machine from here.'
           ),
       icon: Server,
-      searchEntries: [runtimeEnvironmentsSearchEntry, ...getWslHostsSearchEntries()],
+      searchEntries: isWebClient
+        ? [runtimeEnvironmentsSearchEntry, ...getWslHostsSearchEntries()]
+        : [
+            runtimeEnvironmentsSearchEntry,
+            ...getWslHostsSearchEntries(),
+            getRemoteHostAutoConnectSearchEntry()
+          ],
       group: 'remote'
     },
     ...(showDesktopOnlySettings && isMac
