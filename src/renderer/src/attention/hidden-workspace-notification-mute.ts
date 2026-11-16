@@ -8,6 +8,7 @@ import { sidebarHasActiveFilters } from '@/lib/workspace/sidebar-visibility/side
 import { computeVisibleWorktreeIds } from '@/lib/workspace/sidebar-visibility/compute-visible-worktrees'
 import { buildVisibleWorktreeOptionsFromState } from '@/lib/workspace/sidebar-visibility/visible-worktree-options-from-state'
 import { NO_HIDDEN_PROJECTS } from '../../../shared/project/catalog/hidden-projects'
+import { NO_PROJECT_GROUP_FILTER } from '#shared/project/groups/project-group-filter'
 import { isFolderWorkspaceFromOtherDevice } from '../../../shared/workspace-view/workspace-creator-visibility'
 import {
   selectFolderWorkspaces,
@@ -53,6 +54,7 @@ export function isWorkspaceNotificationMutedBySidebarFilters(
     hiddenProjects: NO_HIDDEN_PROJECTS,
     unusedBareStores: undefined,
     hidePoppedOutWorkspaces: false,
+    projectGroupFilter: NO_PROJECT_GROUP_FILTER,
     filterRepoIds: [],
     workspaceHostScope: ALL_EXECUTION_HOSTS_SCOPE,
     visibleWorkspaceHostIds: null

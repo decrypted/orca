@@ -28,6 +28,10 @@ import {
   indexWorktreesByIdentity,
   overlayWindowSectionRows
 } from './window-record-overlay'
+import {
+  resolveProjectGroupFilter,
+  withoutHiddenProjectGroups
+} from '#shared/project/groups/project-group-filter'
 
 const NO_REPOS: readonly Repo[] = []
 
@@ -108,14 +112,25 @@ export function useWindowSidebarListModel(args: SidebarListModelArgs): SidebarLi
       }),
     [folderWorkspaces, args.projectGroups, projectWindowScope, scopedRepos]
   )
+  const { hiddenProjectGroupIds } = effectiveFilterState
+  const listedCatalog = useMemo(
+    () =>
+      withoutHiddenProjectGroups(
+        {
+          repos: scopedRepos,
+          projectGroups: scopedProjectGroups,
+          folderWorkspaces: scopedFolderWorkspaces
+        },
+        resolveProjectGroupFilter(scopedProjectGroups, hiddenProjectGroupIds)
+      ),
+    [scopedRepos, scopedProjectGroups, scopedFolderWorkspaces, hiddenProjectGroupIds]
+  )
   const visibleScope = useSidebarHostVisibleScope({
     filterState: effectiveFilterState,
     defaultHostId,
-    repos: scopedRepos,
+    ...listedCatalog,
     repoMap,
     worktrees: args.allWorktrees,
-    projectGroups: scopedProjectGroups,
-    folderWorkspaces: scopedFolderWorkspaces,
     pairedDeviceIdsByEnvironment,
     botListedWorktreeIdentities: skipBotHiddenFilter ? undefined : botListedWorktreeIdentities,
     relayedWslCopies

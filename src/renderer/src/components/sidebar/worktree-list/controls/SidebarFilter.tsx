@@ -43,6 +43,7 @@ import { useWorkspaceOptionsFilterBadge } from './use-workspace-options-filter-b
 import { useTranslate } from '@/i18n/use-translate'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
 import { withoutHiddenRepos } from '../../../../../../shared/project/catalog/hidden-projects'
+import { SidebarProjectGroupFilterSection } from './SidebarProjectGroupFilterSection'
 
 const EMPTY_STRING_SET: ReadonlySet<string> = new Set()
 
@@ -94,6 +95,7 @@ const SidebarFilter = React.memo(function SidebarFilter({
     addRepo
   } = appStoreActions
   const showHidePoppedOut = canHidePoppedOut()
+  const hasProjectGroups = useAppStoreKey('projectGroups', (groups) => groups.length > 0)
 
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
@@ -259,6 +261,15 @@ const SidebarFilter = React.memo(function SidebarFilter({
             checked={hidePoppedOutWorkspaces}
             onChange={setHidePoppedOutWorkspaces}
           />
+        )}
+
+        {hasProjectGroups && (
+          <>
+            <DropdownMenuSeparator />
+            <SidebarProjectGroupFilterSection
+              preserveWorkspaceBoardOpen={preserveWorkspaceBoardOpen}
+            />
+          </>
         )}
 
         {canFilterRepos && (

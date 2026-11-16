@@ -7,6 +7,7 @@ import {
   isDetachedHeadWorkspace
 } from '../../../../../shared/worktree/visibility/workspace-kinds'
 import { revealRepoInProjectFilter } from '@/lib/workspace/sidebar-visibility/project-filter-reveal'
+import { revealInSidebarProjectGroupFilter } from '@/lib/workspace/sidebar-visibility/project-group-filter-selection'
 import { getIndexedRepoMap } from '@/store/repos/repository-catalog-index'
 import { buildVisibleWorktreeOptionsFromState } from '@/lib/workspace/sidebar-visibility/visible-worktree-options-from-state'
 import { selectSidebarShowingAgents } from '@/lib/activity-center-enabled'
@@ -30,6 +31,7 @@ export function liftSidebarFiltersHidingWorktree(wt: Worktree): void {
     return
   }
   revealRepoInProjectFilter(state, wt.repoId)
+  revealInSidebarProjectGroupFilter(state, getIndexedRepoMap(state.repos).get(wt.repoId))
   if (state.hideAutomationGeneratedWorkspaces && isAutomationGeneratedWorkspace(wt)) {
     state.setHideAutomationGeneratedWorkspaces(false)
   }

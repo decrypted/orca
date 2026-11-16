@@ -3,6 +3,7 @@ import {
   ArrowUpDown,
   Eye,
   Folder,
+  FolderTree,
   ListFilter,
   ListOrdered,
   Rows3,
@@ -63,6 +64,7 @@ import {
 } from '@/store/appearance/worktree-card-style'
 import { saveWorktreeCardStyle } from '../../workspace-card/template/save-worktree-card-style'
 import { useWorktreeCardStyleLabels } from '../../workspace-card/template/use-worktree-card-style-labels'
+import { SidebarProjectGroupFilterSection } from './SidebarProjectGroupFilterSection'
 
 const clearProjectFilter = (): void => appStoreActions.setFilterRepoIds([])
 
@@ -285,7 +287,11 @@ export function WorkspaceOptionsMenuItems({
   const settings = useAppStoreKey('settings')
   const unifiedView = projectScoped ? null : unifiedSidebarView(settings)
   const threadListOnly = unifiedView?.workspaces === false
-  const sections = getShownWorkspaceViewSections({
+  const hasProjectGroups = useAppStoreKey(
+    'projectGroups',
+    (groups) => !projectScoped && groups.length > 0
+  )
+  const optionSections = getShownWorkspaceViewSections({
     groupBy: threadListOnly ? (unifiedView.threadGroupBy === 'repo' ? 'repo' : 'none') : groupBy,
     hideSleepingWorkspaces: !showSleepingWorkspaces,
     hideWorkspacesFromOtherDevices,
@@ -303,6 +309,11 @@ export function WorkspaceOptionsMenuItems({
         : entry
     )
     .filter((entry) => entry.options.length > 0)
+  // The group filter is desktop-only, so it is not in the shared option table the phone renders.
+  const sections: ReturnType<typeof getShownWorkspaceViewSections> =
+    hasProjectGroups && optionSections[0]?.section !== 'show'
+      ? [{ section: 'show' as const, options: [] }, ...optionSections]
+      : optionSections
 
   const optionItems = ({ section, options }: (typeof sections)[number]): JSX.Element => {
     // The Unified sidebar draws its own grouping row; its thread list has no cards and sorts itself.
@@ -355,6 +366,12 @@ export function WorkspaceOptionsMenuItems({
             <HidePoppedOutWorkspacesFilterRow />
             <HideBotCreatedFilterRow />
           </>
+        )}
+        {section === 'show' && hasProjectGroups && (
+          <SidebarProjectGroupFilterSection
+            icon={unifiedView ? <FolderTree className="p-px" /> : undefined}
+            preserveWorkspaceBoardOpen={preserveWorkspaceBoardOpen}
+          />
         )}
       </>
     )

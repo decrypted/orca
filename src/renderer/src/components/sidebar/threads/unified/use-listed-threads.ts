@@ -54,6 +54,7 @@ import { isSectionKey } from './unified-thread-rows'
 import { threadAgentStatus, threadCornerMark, threadMark } from './thread-mark'
 import { threadDoneAt, threadSortTime } from './thread-sort'
 import { createPlainThreadHomesSelector } from './plain-thread-homes'
+import { useThreadGroupFilter } from './use-thread-group-filter'
 import { useOfflineWslPlaces, useUnlistedOfflineWorkspaces } from './use-offline-wsl-places'
 import {
   changedClosedRecords,
@@ -258,7 +259,8 @@ export function useListedThreads(
   )
   const openable = useOpenableWorkspaces()
   const isKept = useKeptWorkspace()
-  const { repos, repoMap, projectGroups, preview } = useSidebarProjectOrder()
+  const { repos, repoMap, projectGroups: groups, preview } = useSidebarProjectOrder()
+  const { isHidden, listed, projectGroups, groupFilter } = useThreadGroupFilter(repos, groups)
   // The same project on two computers can be hidden on one of them.
   const repoOf = useMemo(() => createHostScopedRepoOf(repos, repoMap), [repos, repoMap])
   const hostIds = useAppStoreKey('visibleWorkspaceHostIds')
@@ -292,8 +294,9 @@ export function useListedThreads(
     return (thread: Pick<SidebarThread, 'worktree' | 'repo'>) =>
       isKept(thread) &&
       !isRepoHiddenFromProjects(thread.repo) &&
+      !isHidden(thread) &&
       threadMatchesActivityScope(thread, scope)
-  }, [hostIds, filterRepoIds, isKept])
+  }, [hostIds, filterRepoIds, isKept, isHidden])
   const copies = useRelayedWslCopies()
   const openWorkspaces = useMemo(
     () =>
@@ -437,7 +440,7 @@ export function useListedThreads(
     [workspaces, hasTabs, activeId, activeHostId, repoOf, noProject]
   )
   // A thread without a project has no heading to find it under, so its open tabs keep it listed.
-  const offlinePlaces = useOfflineWslPlaces(repos, projectGroups, openWorkspaces)
+  const offlinePlaces = useOfflineWslPlaces(listed, projectGroups, openWorkspaces)
   const { offlineWorkspaces, offlineCopies } = useUnlistedOfflineWorkspaces({
     places: offlinePlaces,
     groupBy,
@@ -470,8 +473,8 @@ export function useListedThreads(
     [activeWorkspaces, workspaces]
   )
   const visibleRepos = useMemo(
-    () => filterReposForVisibleHosts(repos, hostIds && new Set(hostIds), LOCAL_EXECUTION_HOST_ID),
-    [repos, hostIds]
+    () => filterReposForVisibleHosts(listed, hostIds && new Set(hostIds), LOCAL_EXECUTION_HOST_ID),
+    [listed, hostIds]
   )
   const emptyRepoIds = useShallow(
     (emptyRepos: ReadonlyMap<string, Repo>) => new Set(emptyRepos.keys())
@@ -508,6 +511,7 @@ export function useListedThreads(
     /** The computers picked in View options; null shows all. */
     hostIds,
     projectFilter: filterRepoIds.length > 0,
+    groupFilter,
     repos,
     projectGroups,
     repoMap,
