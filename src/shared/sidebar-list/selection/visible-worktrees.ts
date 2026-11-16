@@ -15,6 +15,7 @@ import {
   getSidebarLineageParentsByIdentity,
   type SidebarLineageParentIdentities
 } from '../lineage/worktree-lineage-projection'
+import { withProjectGroupHidden } from './project-group-row-facts'
 
 export type VisibleSidebarWorktreeInputs = {
   /** Every catalog row, one per host-qualified identity. */
@@ -33,6 +34,8 @@ export type VisibleSidebarWorktreeInputs = {
   injectLineageAncestors?: boolean
   preserveLineageParentOrder?: boolean
   forcedVisibleWorktreeIds?: readonly string[]
+  /** The desktop's project-group filter; a hard boundary like a hidden project, so it also drops lineage ancestors. */
+  isHiddenByProjectGroup?: (worktree: Worktree) => boolean
 }
 
 /** The sidebar's visible worktrees, in display order, before grouping. */
@@ -48,7 +51,8 @@ export function selectVisibleSidebarWorktrees({
   filterRepoIds,
   injectLineageAncestors,
   preserveLineageParentOrder,
-  forcedVisibleWorktreeIds
+  forcedVisibleWorktreeIds,
+  isHiddenByProjectGroup
 }: VisibleSidebarWorktreeInputs): Worktree[] {
   const rowFacts = {
     ...projectFacts,
@@ -56,7 +60,7 @@ export function selectVisibleSidebarWorktrees({
   }
   const folderProjectIdentities = isFolderProjectAnchor
     ? shownFolderProjectIdentities(
-        rows.filter(isFolderProjectAnchor),
+        rows.filter((row) => isFolderProjectAnchor(row) && !isHiddenByProjectGroup?.(row)),
         injectLineageAncestors === false ? filters : ancestorFilters(filters),
         rowFacts
       )
@@ -68,7 +72,10 @@ export function selectVisibleSidebarWorktrees({
           getSidebarLineageParentsByIdentity(worktreeLineageById, everyAncestorByIdentity)
         )
       : undefined
-  const facts = withFolderParentListing(rowFacts, parentIdentityOf, folderProjectIdentities)
+  const facts = withProjectGroupHidden(
+    withFolderParentListing(rowFacts, parentIdentityOf, folderProjectIdentities),
+    isHiddenByProjectGroup
+  )
   // Keep valid nonarchived ancestors despite ordinary filters so children retain their hierarchy.
   const listedFilterIds =
     filterRepoIds.length > 0

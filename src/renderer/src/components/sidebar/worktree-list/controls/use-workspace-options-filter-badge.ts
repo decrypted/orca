@@ -8,6 +8,7 @@ import { useAppStore } from '@/store'
 import { summarizeActiveWorkspaceFilters } from '../../../../../../shared/workspace-view/workspace-row-filters'
 import { isRepoHidden } from '../../../../../../shared/project/catalog/hidden-projects'
 import { selectSidebarFilterState, sidebarWorkspaceRowFilters } from './sidebar-filter-actions'
+import { selectProjectGroupFilter } from './project-group-filter-selection'
 
 export function useWorkspaceOptionsFilterBadge(): {
   hasAnyFilter: boolean
@@ -18,6 +19,9 @@ export function useWorkspaceOptionsFilterBadge(): {
   const canHide = canHidePoppedOut()
   const filterState = useAppStore(selectSidebarFilterState)
   const repos = useAppStore((s) => (!projectScoped && s.filterRepoIds.length > 0 ? s.repos : null))
+  const projectGroupFilterActive = useAppStore(
+    (s) => !projectScoped && selectProjectGroupFilter(s).active
+  )
   const { listedRepoIds, hiddenRepoIds } = useMemo(() => {
     const listedRepoIds: string[] = []
     const hiddenRepoIds = new Set<string>()
@@ -45,11 +49,12 @@ export function useWorkspaceOptionsFilterBadge(): {
       (id) => hiddenRepoIds.has(id)
     )
     const poppedOutCount = canHide && filterState.hidePoppedOutWorkspaces === true ? 1 : 0
-    const totalActiveFilterCount = activeFilterCount + poppedOutCount
+    const totalActiveFilterCount =
+      activeFilterCount + poppedOutCount + (projectGroupFilterActive ? 1 : 0)
     return {
       hasAnyFilter: totalActiveFilterCount > 0,
       activeFilterCount: totalActiveFilterCount,
       showClearProjectFilter: !projectScoped && showClearProjectFilter
     }
-  }, [canHide, filterState, listedRepoIds, hiddenRepoIds, projectScoped])
+  }, [canHide, filterState, listedRepoIds, hiddenRepoIds, projectGroupFilterActive, projectScoped])
 }

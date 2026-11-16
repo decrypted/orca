@@ -3,6 +3,7 @@ import {
   indexHiddenProjects,
   NO_HIDDEN_PROJECTS
 } from '../../../../../../shared/project/catalog/hidden-projects'
+import { resolveProjectGroupFilter } from '../../../../../../shared/project/groups/project-group-filter'
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { shallow } from '@/store/shallow'
 import type { AppState } from '@/store/types'
@@ -91,6 +92,7 @@ export function useVisibleSidebarWorktrees(args: {
   const {
     showSleepingWorkspaces,
     filterRepoIds,
+    hiddenProjectGroupIds,
     hideDefaultBranchWorkspace,
     hideAutomationGeneratedWorkspaces,
     hideCliCreatedWorkspaces,
@@ -114,6 +116,12 @@ export function useVisibleSidebarWorktrees(args: {
   )
   const pairedDeviceIdsByEnvironment = useAppStoreWithHostStatuses(selectPairedDevices)
   const lineageParentIdentities = useAppStoreWithHostStatuses(selectSidebarLineageParentIdentities)
+  const projectGroups = useAppStore((s) => s.projectGroups)
+  // From the passed filter state, not the store: scoped windows pass it cleared.
+  const projectGroupFilter = useMemo(
+    () => resolveProjectGroupFilter(projectGroups, hiddenProjectGroupIds),
+    [projectGroups, hiddenProjectGroupIds]
+  )
 
   // With sleeping workspaces shown, visibility filtering short-circuits isSleeping and never reads activity maps.
   const needsActivityMaps = !showSleepingWorkspaces
@@ -198,6 +206,7 @@ export function useVisibleSidebarWorktrees(args: {
           alwaysShowDefaultBranchWorkspace,
           repoMap,
           hiddenProjects,
+          projectGroupFilter,
           workspaceHostScope,
           visibleWorkspaceHostIds,
           defaultHostId,
@@ -236,6 +245,7 @@ export function useVisibleSidebarWorktrees(args: {
       defaultHostId,
       repoMap,
       hiddenProjects,
+      projectGroupFilter,
       tabsByWorktree,
       worktreeIdsWithLivePty,
       browserTabsByWorktree,
