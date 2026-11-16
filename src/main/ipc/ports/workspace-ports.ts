@@ -19,6 +19,7 @@ import {
 } from '../../ports/workspace-port-ownership'
 import { probeWorkspacePortPage } from '../../ports/workspace-port-page-probe'
 import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
+import { portDetectionOffScan } from '../../ports/port-detection-off-scan'
 
 type WorkspacePortHandlersOptions = {
   advertisedUrlEvents?: Pick<AdvertisedUrlWatcher, 'onDidChange'>
@@ -36,6 +37,10 @@ export function registerWorkspacePortIpcHandlers(
   ipc.handle(
     'workspacePorts:scan',
     (_event, rawArgs?: unknown): Promise<WorkspacePortScanResult> => {
+      const offScan = portDetectionOffScan(store.getSettings())
+      if (offScan) {
+        return Promise.resolve(offScan)
+      }
       const args = parseScanRequest(rawArgs)
       const probeCache = getCachedStoreWorkspacePortProbes(store, args?.repoId)
       const key = probeCache.cacheKey
