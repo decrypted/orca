@@ -52,6 +52,7 @@ import {
 } from '@/store/appearance/worktree-card-style'
 import { saveWorktreeCardStyle } from '../../workspace-card/template/save-worktree-card-style'
 import { useWorktreeCardStyleLabels } from '../../workspace-card/template/use-worktree-card-style-labels'
+import { SidebarProjectGroupFilterSection } from './SidebarProjectGroupFilterSection'
 
 const getAppStoreState = (): ReturnType<typeof useAppStore.getState> => useAppStore.getState()
 const clearProjectFilter = (): void => getAppStoreState().setFilterRepoIds([])
@@ -241,7 +242,11 @@ export function WorkspaceOptionsMenuItems({
   const runtimeEnvironmentCatalogHydrated = useAppStoreKey('runtimeEnvironmentCatalogHydrated')
   const { hostOptions } = useSidebarHostScopeOptions()
   const projectScoped = isProjectWindow() || isSingleWorkspaceWindow()
-  const sections = getShownWorkspaceViewSections({
+  const hasProjectGroups = useAppStoreKey(
+    'projectGroups',
+    (groups) => !projectScoped && groups.length > 0
+  )
+  const shownSections = getShownWorkspaceViewSections({
     groupBy,
     hideSleepingWorkspaces: !showSleepingWorkspaces,
     hideWorkspacesFromOtherDevices,
@@ -259,6 +264,11 @@ export function WorkspaceOptionsMenuItems({
         : entry
     )
     .filter((entry) => entry.options.length > 0)
+  // The group filter is desktop-only, so it is not in the shared option table the phone renders.
+  const sections: ReturnType<typeof getShownWorkspaceViewSections> =
+    hasProjectGroups && shownSections[0]?.section !== 'show'
+      ? [{ section: 'show' as const, options: [] }, ...shownSections]
+      : shownSections
 
   return (
     <>
@@ -300,6 +310,11 @@ export function WorkspaceOptionsMenuItems({
               <HidePoppedOutWorkspacesFilterRow />
               <HideBotCreatedFilterRow />
             </>
+          )}
+          {section === 'show' && (
+            <SidebarProjectGroupFilterSection
+              preserveWorkspaceBoardOpen={preserveWorkspaceBoardOpen}
+            />
           )}
         </Fragment>
       ))}
