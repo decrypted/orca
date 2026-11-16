@@ -9,12 +9,15 @@ import {
 const userDisconnectedTargets = new Set<string>()
 /** How many times the user has disconnected each target; explicit connects do not reset it. */
 const userDisconnectCounts = new Map<string, number>()
+/** Holds the auto-connect setting made, not the user; turning it back on lifts only these. */
+const autoConnectOffTargets = new Set<string>()
 
 export function disconnectedSshTargets(): string[] {
   return [...userDisconnectedTargets]
 }
 
 export function recordSshUserDisconnected(targetId: string): void {
+  autoConnectOffTargets.delete(targetId)
   userDisconnectedTargets.add(targetId)
   userDisconnectCounts.set(targetId, (userDisconnectCounts.get(targetId) ?? 0) + 1)
   sshHoldsChanged()
@@ -30,8 +33,26 @@ export function isSshUserDisconnected(targetId: string): boolean {
   return userDisconnectedTargets.has(targetId)
 }
 
+/** Holds a host the user has not connected like a Disconnect; false when it was already held. */
+export function holdSshTargetForAutoConnectOff(targetId: string): boolean {
+  if (userDisconnectedTargets.has(targetId)) {
+    return false
+  }
+  userDisconnectedTargets.add(targetId)
+  autoConnectOffTargets.add(targetId)
+  sshHoldsChanged()
+  return true
+}
+
+export function liftSshAutoConnectOffHolds(): void {
+  autoConnectOffTargets.forEach((targetId) => userDisconnectedTargets.delete(targetId))
+  autoConnectOffTargets.clear()
+  sshHoldsChanged()
+}
+
 /** Only an explicit user connect may lift it. */
 export function clearSshUserDisconnected(targetId: string): void {
+  autoConnectOffTargets.delete(targetId)
   if (userDisconnectedTargets.delete(targetId)) {
     sshHoldsChanged()
   }
