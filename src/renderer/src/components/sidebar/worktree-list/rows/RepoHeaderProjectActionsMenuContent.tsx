@@ -135,8 +135,8 @@ export function RepoHeaderProjectActionsMenuContent({
       ) : null}
       <WslMoveProjectMenuItem repo={repo} />
       <WslMovedRepoUseHereMenuItem repo={repo} />
-      <DropdownMenuSeparator />
       <ProjectScopeSleepMenuItem
+        leadingSeparator
         scope={{ kind: 'project', repos: hostRepos ? [...hostRepos.values()] : [repo] }}
       />
       <DropdownMenuSeparator />
