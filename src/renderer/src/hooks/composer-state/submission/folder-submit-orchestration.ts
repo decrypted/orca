@@ -16,7 +16,7 @@ import { loadChunkWithRetry } from '@/app-shell/startup/lazy-with-retry'
 import { translate } from '@/i18n/i18n'
 import {
   formatWorkspaceCreateError,
-  getWorkspaceCreateErrorToastMessage
+  getWorkspaceCreateErrorNotice
 } from '@/lib/workspace/creation/workspace-create-error-format'
 import { toast } from 'sonner'
 import { canResolveFolderSmartGitHubSubmit } from '../composer-decisions'
@@ -193,7 +193,8 @@ export function useFolderSubmitOrchestration(
         }
         const formattedError = formatWorkspaceCreateError(error)
         setCreateError(formattedError)
-        toast.error(getWorkspaceCreateErrorToastMessage(formattedError))
+        const notice = getWorkspaceCreateErrorNotice(formattedError)
+        toast.error(notice.title, { description: notice.description })
       } finally {
         setCreating(false)
       }
