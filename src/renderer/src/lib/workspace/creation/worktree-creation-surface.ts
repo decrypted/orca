@@ -11,7 +11,7 @@ import {
   type PendingWorktreeCreation
 } from '@/lib/workspace/creation/pending-worktree-creation'
 import {
-  getWorkspaceCreateErrorToastMessage,
+  getWorkspaceCreateErrorNotice,
   type WorkspaceCreateErrorDisplay
 } from '@/lib/workspace/creation/workspace-create-error-format'
 
@@ -202,21 +202,21 @@ export function showWorktreeCreationError(
   error: WorkspaceCreateErrorDisplay,
   request?: WorktreeCreationRequest
 ): void {
-  const message = getWorkspaceCreateErrorToastMessage(error)
+  const notice = getWorkspaceCreateErrorNotice(error)
   const selected = isWorktreeCreationSelected(state, creationId, originView)
   if (!selected && state.activePendingCreationId === creationId) {
     state.setActivePendingWorktreeCreation(null)
   }
   state.updatePendingWorktreeCreation(creationId, {
     status: 'error',
-    error: message,
-    errorHelp: error.help,
+    error: notice.title,
+    errorHelp: notice.description,
     outcomeUnknown: error.outcomeUnknown,
     ...(request ? { request } : {})
   })
   if (selected) {
     state.setActiveView('terminal')
   } else {
-    toast.error(message)
+    toast.error(notice.title, { description: notice.description })
   }
 }
