@@ -21,6 +21,25 @@ export const getBackgroundActivitySearchEntry = createLocalizedCatalog(
           ['settings.backgroundActivity.portDetection.keywords.background', 'background'],
           ['settings.backgroundActivity.portDetection.keywords.remote', 'remote']
         ])
+      },
+      remoteHostAutoConnect: {
+        title: translate(
+          'settings.backgroundActivity.remoteHostAutoConnect.title',
+          'Connect to remote hosts automatically'
+        ),
+        description: translate(
+          'settings.backgroundActivity.remoteHostAutoConnect.description',
+          'Reconnect SSH hosts and the Orca servers on them at launch, and keep trying to reach them in the background. When off, Orca connects to a host only once you connect it yourself.'
+        ),
+        keywords: searchKeywords([
+          ['settings.backgroundActivity.remoteHostAutoConnect.keywords.ssh', 'ssh'],
+          ['settings.backgroundActivity.remoteHostAutoConnect.keywords.remote', 'remote'],
+          ['settings.backgroundActivity.remoteHostAutoConnect.keywords.reconnect', 'reconnect'],
+          ['settings.backgroundActivity.remoteHostAutoConnect.keywords.launch', 'launch'],
+          ['settings.backgroundActivity.remoteHostAutoConnect.keywords.startup', 'startup'],
+          ['settings.backgroundActivity.remoteHostAutoConnect.keywords.server', 'server'],
+          ['settings.backgroundActivity.remoteHostAutoConnect.keywords.background', 'background']
+        ])
       }
     }) satisfies Record<string, SettingsSearchEntry>
 )
