@@ -3,6 +3,8 @@
 import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react'
 import type { BotItemViewRead } from './use-bot-item-view'
 
+import { readPrefersReducedMotion } from '@/hooks/theme/usePrefersReducedMotion'
+
 /** Marks a card so a jump can find it. */
 export const BOT_ITEM_COMMENT_ATTRIBUTE = 'data-bot-item-comment-id'
 /** A card's highlight: `on`, then `fading` as ring and tint ease out (`data-[flash=…]:` in its classes). */
@@ -45,7 +47,7 @@ export function revealBotItemComment(
   if (!target) {
     return
   }
-  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const still = readPrefersReducedMotion()
   target.scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' })
   if (mark === 'focus') {
     target.focus({ preventScroll: true })
