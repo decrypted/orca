@@ -3,6 +3,7 @@ import { translate } from '@/i18n/i18n'
 import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { useAppStore } from '@/store/index'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { useRuntimeStatusByEnvironmentId } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 import { getCachedHasAnyWorktrees } from '@/store/slices/worktrees/listing/worktree-catalog-index'
 import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import {
@@ -24,6 +25,7 @@ import type { WorkspacePortScanResult } from '../../../../shared/workspace/ports
 import { buildExecutionHostRegistry } from '../../../../shared/execution-host/execution-host-registry'
 import { appStoreActions } from '@/store/actions'
 import { isPortDetectionEnabled } from '../../../../shared/workspace/ports/port-detection-settings'
+import type { RuntimeEnvironmentStatus } from '../../../../shared/remote-runtime/host-status/runtime-host-status'
 
 const WORKSPACE_PORT_SCAN_INTERVAL_MS = 30_000
 const WORKSPACE_PORT_ADVERTISED_URL_SETTLE_MS = 1_000
@@ -35,6 +37,17 @@ type WorkspacePortScannerRefreshOptions = {
 const WORKSPACE_PORT_SCAN_FAILURE_THRESHOLD = 2
 // Why: advertised-URL events come from this app's own processes, whatever server is the default.
 const LOCAL_TARGET: RuntimeClientTarget = { kind: 'local' }
+
+/** Servers whose status owner is retired, such as held or disconnected ones, answer scans with a refusal. */
+function retiredEnvironmentIdsKey(statuses: ReadonlyMap<string, RuntimeEnvironmentStatus>): string {
+  const ids: string[] = []
+  for (const [environmentId, entry] of statuses) {
+    if (entry.snapshot?.retired) {
+      ids.push(environmentId)
+    }
+  }
+  return ids.sort().join('\n')
+}
 
 function makeUnavailableScan(reason: string): WorkspacePortScanResult {
   return {
@@ -54,6 +67,11 @@ export function WorkspacePortScanner({
   const detectionEnabled = settings !== null && isPortDetectionEnabled(settings)
   const enabled = sessionReady && detectionEnabled
   const repos = useAppStoreKey('repos')
+  const hostStatuses = useRuntimeStatusByEnvironmentId()
+  const retiredEnvironmentIds = useMemo(
+    () => retiredEnvironmentIdsKey(hostStatuses),
+    [hostStatuses]
+  )
   const hasWorktrees = useAppStore((state) =>
     getCachedHasAnyWorktrees(selectWorktreesByRepo(state))
   )
@@ -67,13 +85,15 @@ export function WorkspacePortScanner({
   const scanTargetsRef = useRef<RuntimeClientTarget[]>([])
   const portScanDebounceRef = useRef<PortScanDebounceState>(new Map())
 
-  const scanTargets = useMemo(
-    () =>
-      buildExecutionHostRegistry({ repos, settings })
-        .map((host) => runtimeRpcTargetForAuthorityKey(host.id))
-        .filter((target): target is NonNullable<typeof target> => target !== null),
-    [repos, settings]
-  )
+  const scanTargets = useMemo(() => {
+    const retired = new Set(retiredEnvironmentIds.split('\n'))
+    return buildExecutionHostRegistry({ repos, settings })
+      .map((host) => runtimeRpcTargetForAuthorityKey(host.id))
+      .filter(
+        (target): target is NonNullable<typeof target> =>
+          target !== null && (target.kind !== 'environment' || !retired.has(target.environmentId))
+      )
+  }, [repos, settings, retiredEnvironmentIds])
   const scanTargetsSignature = useMemo(
     () =>
       scanTargets
