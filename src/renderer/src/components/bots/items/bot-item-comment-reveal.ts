@@ -11,6 +11,7 @@ import {
   BOT_ITEM_ACTIVITY_DRAW_EVENT,
   BOT_ITEM_COMMENT_SLOT_ATTRIBUTE
 } from './use-bot-item-activity-window'
+import { readPrefersReducedMotion } from '@/hooks/theme/usePrefersReducedMotion'
 
 /** Marks a card so a jump can find it. */
 export const BOT_ITEM_COMMENT_ATTRIBUTE = 'data-bot-item-comment-id'
@@ -23,10 +24,7 @@ const FLASH_FADE_MS = 600
 const FLASH_STILL_MS = 1600
 const flashTimers = new WeakMap<HTMLElement, number>()
 
-function flash(
-  target: HTMLElement,
-  still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-): void {
+function flash(target: HTMLElement, still = readPrefersReducedMotion()): void {
   const later = (ms: number, run: () => void): void => {
     window.clearTimeout(flashTimers.get(target))
     flashTimers.set(target, window.setTimeout(run, ms))
@@ -88,7 +86,7 @@ export function revealBotItemComment(
   if (!target) {
     return
   }
-  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const still = readPrefersReducedMotion()
   if (drawn) {
     target.scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' })
   } else {
