@@ -102,7 +102,8 @@ export const visibilityArgs: Parameters<typeof useVisibleSidebarWorktrees>[0] = 
     hidePoppedOutWorkspaces: false,
     alwaysShowDefaultBranchWorkspace: true,
     visibleWorkspaceHostIds: null,
-    workspaceHostScope: 'all'
+    workspaceHostScope: 'all',
+    hiddenProjectGroupIds: []
   },
   sortBy: 'recent',
   sortedIds: [worktree.id],

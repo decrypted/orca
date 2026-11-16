@@ -1,3 +1,4 @@
+import { NO_PROJECT_GROUP_FILTER } from '../../../../../../shared/project/groups/project-group-filter'
 import { computeVisibleWorktrees } from './compute-visible-worktrees'
 
 import { getWorktreeHostIdentity } from '../../../../../../shared/worktree/host-qualified-identity'
@@ -124,7 +125,13 @@ function computeUnmountedVisibleWorktrees(projectWindowScope?: ProjectWindowScop
   const baseOptions = buildVisibleWorktreeOptionsFromState(state, readRuntimeStatuses(), repoMap)
   const visible = computeVisibleWorktrees(selectWorktreesByRepo(state), sortedKeys, {
     ...baseOptions,
-    ...(projectWindowScope ? { filterRepoIds: [], hidePoppedOutWorkspaces: false } : {}),
+    ...(projectWindowScope
+      ? {
+          filterRepoIds: [],
+          projectGroupFilter: NO_PROJECT_GROUP_FILTER,
+          hidePoppedOutWorkspaces: false
+        }
+      : {}),
     sortedByHostIdentity: true
   }).filter(
     (worktree) =>
