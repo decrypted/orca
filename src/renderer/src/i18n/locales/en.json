@@ -12306,6 +12306,7 @@
           "proxyConnectionReuseHelp": "Faster connects through slow ProxyCommand or ProxyJump hosts. Only enable if your ssh_config doesn't rely on host-specific Match or %h rules.",
           "reconnectOnLaunch": "Reconnect on launch",
           "reconnectOnLaunchHelp": "When off, Orca leaves this host, and any Orca server reached through it, disconnected at launch until you connect it.",
+          "reconnectOnLaunchGlobalHelp": "Turning off Connect to remote hosts automatically does this for every host.",
           "allowRemoteCliControl": "Browser tab control",
           "allowRemoteCliControlHelp": "Lets agents on this host use browser tabs in its workspaces. No access to files, clipboard, or cookies.",
           "allowRemoteCliControlPausedBadge": "Paused",
