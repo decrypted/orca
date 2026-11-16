@@ -36,12 +36,9 @@ export function createSavedRuntimeEnvironmentStatusActivator(
         const isNew =
           !seen.has(environment.id) && !getOwnedRuntimeEnvironmentStatusOwner(environment.id)
         seen.add(environment.id)
-        if (
-          (isNew || !options?.onlyNew) &&
-          !isRuntimeEnvironmentManuallyDisconnected(environment.id) &&
-          !isGatedOffWslHost(environment)
-        ) {
+        if ((isNew || !options?.onlyNew) && !isGatedOffWslHost(environment)) {
           try {
+            // A held server gets a retired owner too, so renderers see it disconnected and stop polling it.
             const owner = await getRuntimeEnvironmentStatusOwner(getUserDataPath(), environment.id)
             if (isCurrent() && !isRuntimeEnvironmentManuallyDisconnected(environment.id)) {
               owner.activate()
