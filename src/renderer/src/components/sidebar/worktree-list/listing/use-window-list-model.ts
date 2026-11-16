@@ -17,6 +17,7 @@ import { useSidebarWorktreeSortOrder } from './use-sort-order'
 import { useOrderHeldWhileEngaged } from './use-order-hold'
 import { getWindowSidebarFilters } from '../controls/sidebar-filter-actions'
 import { useVisibleSidebarWorktrees } from './use-visible-worktrees'
+import { resolveProjectGroupFilter } from '../../../../../../shared/project/groups/project-group-filter'
 
 export function useWindowSidebarListModel(args: SidebarListModelArgs): SidebarListModel {
   const {
@@ -88,6 +89,10 @@ export function useWindowSidebarListModel(args: SidebarListModelArgs): SidebarLi
       }),
     [folderWorkspaces, args.projectGroups, projectWindowScope]
   )
+  const projectGroupFilter = useMemo(
+    () => resolveProjectGroupFilter(args.projectGroups, effectiveFilterState.hiddenProjectGroupIds),
+    [args.projectGroups, effectiveFilterState.hiddenProjectGroupIds]
+  )
   const visibleScope = useSidebarHostVisibleScope({
     filterState: effectiveFilterState,
     defaultHostId,
@@ -96,7 +101,8 @@ export function useWindowSidebarListModel(args: SidebarListModelArgs): SidebarLi
     folderWorkspaces: scopedFolderWorkspaces,
     pairedDeviceIdsByEnvironment,
     botListedWorktreeIdentities: isTabScope ? undefined : botListedWorktreeIdentities,
-    relayedWslCopies
+    relayedWslCopies,
+    projectGroupFilter
   })
   const isSingleWorkspaceScope =
     projectWindowScope?.kind === 'workspace' || projectWindowScope?.kind === 'tab'

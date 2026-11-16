@@ -28,6 +28,10 @@ import {
 import { useRelayedWslCopies } from '@/runtime/hosts/relayed-wsl-hosts/relayed-wsl-copies-in-use'
 import { useWindowOwnershipIndex } from '@/lib/workspace/ownership/window-ownership-index'
 import { indexHiddenProjects } from '../../../../../../shared/project/catalog/hidden-projects'
+import {
+  PROJECT_GROUP_FILTER_FIELDS,
+  selectProjectGroupFilter
+} from '../../worktree-list/controls/project-group-filter-selection'
 
 type UseVisibleWorkspaceKanbanWorktreeIdsParams = {
   repoMap: Map<string, Repo>
@@ -71,6 +75,10 @@ export function useVisibleWorkspaceKanbanWorktreeIds({
     getSettingsFocusedExecutionHostId(settings)
   )
   const filterRepoIds = useAppStoreKey('filterRepoIds')
+  const projectGroupFilter = useAppStoreFields(
+    PROJECT_GROUP_FILTER_FIELDS,
+    selectProjectGroupFilter
+  )
   const tabsByWorktree = useAppStoreKey('tabsByWorktree', (tabsByWorktree) =>
     !showSleepingWorkspaces ? getVisibleWorktreeTerminalActivityTabs(tabsByWorktree) : null
   )
@@ -128,6 +136,7 @@ export function useVisibleWorkspaceKanbanWorktreeIds({
         alwaysShowDefaultBranchWorkspace,
         repoMap,
         hiddenProjects: indexHiddenProjects(repos, defaultHostId),
+        projectGroupFilter,
         workspaceHostScope,
         visibleWorkspaceHostIds,
         defaultHostId,
@@ -139,6 +148,7 @@ export function useVisibleWorkspaceKanbanWorktreeIds({
   }, [
     browserTabsByWorktree,
     filterRepoIds,
+    projectGroupFilter,
     hideDefaultBranchWorkspace,
     hideAutomationGeneratedWorkspaces,
     hideCliCreatedWorkspaces,
