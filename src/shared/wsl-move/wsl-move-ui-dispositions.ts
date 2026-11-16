@@ -117,6 +117,7 @@ const UI_STATE_GLOBAL_FIELDS = [
   'hideWorkspacesFromOtherDevices',
   'hidePoppedOutWorkspaces',
   'alwaysShowDefaultBranchWorkspace',
+  'hiddenProjectGroupIds',
   'agentsHideWorkspacesFromOtherDevices',
   'agentsHideAutomationGeneratedWorkspaces',
   'agentsHideCliCreatedWorkspaces',

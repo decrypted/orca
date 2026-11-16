@@ -38,6 +38,7 @@ import { createSleepingSweepHiddenCheck } from '@/lib/workspace/sidebar-visibili
 import { selectFolderWorkspaces } from '@/store/workspaces/catalog/workspace-record-fields'
 import { readBotHiddenWorktreeIdentities } from '@/components/bots/workspaces/use-bot-listed-worktree-identities'
 import { getWorktreeHostIdentity } from '../../../../../../shared/worktree/host-qualified-identity'
+import { revealInSidebarProjectGroupFilter } from '@/lib/workspace/sidebar-visibility/project-group-filter-selection'
 
 export type SidebarWorktreeFilters = ReturnType<typeof useSidebarWorktreeFilters>
 
@@ -150,6 +151,19 @@ export function useSidebarWorktreeFilters() {
       ) {
         state.setHideBotCreatedWorkspaces(false)
       }
+      // A scoped window ignores the group filter, so a reveal there leaves the main window's alone.
+      if (projectScoped) {
+        return
+      }
+      const workspaceScope = parseWorkspaceKey(worktree.id)
+      revealInSidebarProjectGroupFilter(
+        state,
+        workspaceScope?.type === 'folder'
+          ? selectFolderWorkspaces(state).find(
+              (candidate) => candidate.id === workspaceScope.folderWorkspaceId
+            )
+          : repo
+      )
     },
     [ignorePoppedOut, projectScoped]
   )

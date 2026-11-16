@@ -117,6 +117,8 @@ export type PersistedUIState = {
   /** Orca Mobile's What's new announcements this person has had, on whichever of their phones. */
   mobileAnnouncementsSeen?: string[]
   filterRepoIds: string[]
+  /** Project groups hidden from workspace nav; `UNGROUPED_PROJECT_GROUP_FILTER_ID` stands for ungrouped projects. */
+  hiddenProjectGroupIds?: string[]
   /** Agents host scope stays separate from navigation filters; null means all hosts. */
   agentsVisibleHostIds?: VisibleWorkspaceHostIds
   /** Agents-view project filter; empty = all projects. Separate from filterRepoIds (workspace nav). */
