@@ -18,6 +18,7 @@ import {
 } from '@/lib/workspace/ownership/window-ownership-client'
 import { getWindowOwnershipIndex } from '@/lib/workspace/ownership/window-ownership-index'
 import { indexHiddenProjects } from '../../../../../shared/project/catalog/hidden-projects'
+import { selectProjectGroupFilter } from '@/lib/workspace/sidebar-visibility/project-group-filter-selection'
 
 /** Isolate store reads so sidebar, palette and keyboard shortcuts can share the pure visibility filter. */
 export function buildVisibleWorktreeOptionsFromState(
@@ -61,6 +62,7 @@ export function buildVisibleWorktreeOptionsFromState(
     alwaysShowDefaultBranchWorkspace: state.alwaysShowDefaultBranchWorkspace,
     repoMap,
     hiddenProjects: indexHiddenProjects(state.repos, defaultHostId),
+    projectGroupFilter: selectProjectGroupFilter(state),
     workspaceHostScope: state.workspaceHostScope,
     visibleWorkspaceHostIds: state.visibleWorkspaceHostIds,
     defaultHostId,

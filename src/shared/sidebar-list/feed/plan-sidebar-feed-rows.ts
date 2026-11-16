@@ -17,11 +17,7 @@ import type { WorkspaceSortBy as SortBy } from '../../workspace-view/workspace-r
 import { withoutRelayedWslCopies } from '../../remote-runtime/relay/relayed-wsl-listed-copies'
 import { getFolderWorkspaceHostIdentity } from '../../folder-workspaces/folder-workspace-worktree'
 import { getWorktreeHostIdentity } from '../../worktree/host-qualified-identity'
-import {
-  hiddenProjectRowFacts,
-  indexHiddenProjects,
-  NO_HIDDEN_PROJECTS
-} from '../../project/catalog/hidden-projects'
+import { indexHiddenProjects, NO_HIDDEN_PROJECTS } from '../../project/catalog/hidden-projects'
 import {
   buildFeedHostOptions,
   feedPairedDeviceIdsByEnvironment,
@@ -51,6 +47,7 @@ import {
 import { isIdleWorkspaceActivity } from '../feed-facts/workspace-activity-facts'
 import { prGroupOfReviewFact } from '../feed-facts/workspace-review-facts'
 import { resolveFeedFolderScope, shouldSkipBotHiddenFilter } from '../project-window-folder-scope'
+import { feedProjectGroupScope } from './feed-project-group-scope'
 import {
   filterRepoCandidateMapForProjectWindow,
   filterReposForProjectWindow,
@@ -80,6 +77,8 @@ export type SidebarFeedView = {
   localHostLabel: string
   /** The desktop window's own saved host order, which it writes; a phone reads the host's. */
   workspaceHostOrder?: readonly ExecutionHostId[]
+  /** The desktop window's project-group filter; a phone never sets it. */
+  hiddenProjectGroupIds?: readonly string[]
 }
 
 export type SidebarFeedPlan = {
@@ -106,7 +105,7 @@ export function planSidebarFeedRows(
   rankedIdentities: readonly string[],
   extras: SidebarFeedWindowExtras = {}
 ): SidebarFeedPlan {
-  const { repos, projectGroups } = catalog
+  const { repos } = catalog
   const { defaultHostId, groupBy } = view
   const { workspaces, worktrees: allWorktrees, folderWorkspaces, repoMap } = index
   const byIdentity = new Map(workspaces.map((entry) => [entry.identity, entry]))
@@ -123,6 +122,9 @@ export function planSidebarFeedRows(
   // A scoped window shows one route's rows, so there is no direct copy to list instead.
   const relayedWslCopies = projectWindowScope ? undefined : extras.relayedWslCopies
   const hiddenProjects = isTabScope ? NO_HIDDEN_PROJECTS : indexHiddenProjects(repos, defaultHostId)
+  // A scoped window shows its claim whatever the main window filters, as with the project filter.
+  const hiddenGroups = projectWindowScope ? undefined : view.hiddenProjectGroupIds
+  const groupScope = feedProjectGroupScope({ ...catalog, folderWorkspaces }, hiddenGroups, repoMap)
   const ownershipFilter = createPoppedOutOwnershipFilter(
     extras.hidePoppedOutWorkspaces === true && !projectWindowScope,
     extras.windowOwnership,
@@ -159,7 +161,7 @@ export function planSidebarFeedRows(
     filters: effectiveFilters,
     facts: {
       isArchived: (worktree) => worktree.isArchived,
-      ...hiddenProjectRowFacts(hiddenProjects),
+      ...groupScope.rowFacts(hiddenProjects),
       isFolderWorkspace: () => false,
       repoId: (worktree) => worktree.repoId,
       hostId: (worktree) => feedWorktreeHostId(index, worktree, defaultHostId),
@@ -199,7 +201,7 @@ export function planSidebarFeedRows(
   const pendingCreations = feedPendingCreations(domains, index, projectWindowScope)
   const scopedRepos = projectWindowScope
     ? filterReposForProjectWindow(repos, projectWindowScope)
-    : filterReposForVisibleHosts(repos, visibleHostIdSet, defaultHostId)
+    : filterReposForVisibleHosts(groupScope.repos, visibleHostIdSet, defaultHostId)
   const visibleRepos = ownershipFilter.filterRepos(
     scopedRepos,
     () => ({
@@ -211,8 +213,8 @@ export function planSidebarFeedRows(
   )
   const folderScope = resolveFeedFolderScope({
     projectWindowScope,
-    folderWorkspaces,
-    projectGroups,
+    folderWorkspaces: groupScope.folderWorkspaces,
+    projectGroups: groupScope.projectGroups,
     scopedRepos: visibleRepos,
     botListedWorktreeIdentities: extras.botListedWorktreeIdentities,
     visibleHostIdSet,
