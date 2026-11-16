@@ -8,11 +8,12 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { isAppRailOn } from '@/components/app-rail/app-rail-layout'
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
-import { useAppStoreFields } from '@/store/use-app-store-keys'
+import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import { useTranslate } from '@/i18n/use-translate'
 import { StatusBarPluginsMenuItem } from './StatusBarPluginsMenuItem'
 import { statusBarVisibilityItems } from './status-bar-visibility-items'
 import type { StatusBarController } from './use-status-bar-controller'
+import { isPortDetectionEnabled } from '#shared/workspace/ports/port-detection-settings'
 
 export function StatusBarVisibilityMenu({
   controller
@@ -34,6 +35,7 @@ export function StatusBarVisibilityMenu({
   // Plugins moved here from its status bar icon; with the app rail on it lives on the rail instead.
   const showPlugins =
     !useAppStoreFields(['settings', 'appRailIntroStage'], isAppRailOn) && !isPairedWebClientWindow()
+  const portDetectionEnabled = useAppStoreKey('settings', isPortDetectionEnabled)
 
   return (
     <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen} modal={false}>
@@ -46,27 +48,24 @@ export function StatusBarVisibilityMenu({
         />
       </DropdownMenuTrigger>
       <DropdownMenuContent className="min-w-0 w-fit" sideOffset={0} align="start">
-        {statusBarVisibilityItems(
-          t,
-          detectedAgentIds,
-          ownerUsage.rateLimits,
-          disabledTuiAgents
-        ).map(({ id, icon, label, feature }) => (
-          <DropdownMenuCheckboxItem
-            key={id}
-            checked={statusBarItems.includes(id)}
-            onCheckedChange={() => {
-              if (feature) {
-                recordFeatureInteraction(feature)
-              }
-              toggleStatusBarItem(id)
-            }}
-            onSelect={(event) => event.preventDefault()}
-          >
-            {icon}
-            {label}
-          </DropdownMenuCheckboxItem>
-        ))}
+        {statusBarVisibilityItems(t, detectedAgentIds, ownerUsage.rateLimits, disabledTuiAgents)
+          .filter(({ id }) => id !== 'ports' || portDetectionEnabled)
+          .map(({ id, icon, label, feature }) => (
+            <DropdownMenuCheckboxItem
+              key={id}
+              checked={statusBarItems.includes(id)}
+              onCheckedChange={() => {
+                if (feature) {
+                  recordFeatureInteraction(feature)
+                }
+                toggleStatusBarItem(id)
+              }}
+              onSelect={(event) => event.preventDefault()}
+            >
+              {icon}
+              {label}
+            </DropdownMenuCheckboxItem>
+          ))}
         {showPlugins ? (
           <>
             <DropdownMenuSeparator />

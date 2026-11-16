@@ -1,5 +1,6 @@
 import type { SettingsSearchEntry } from '../search/settings-search'
 import { getAdvancedNetworkSearchEntries } from './network/advanced-network-search'
+import { getBackgroundActivitySearchEntries } from './background-activity/background-activity-search'
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
 import { translate } from '@/i18n/i18n'
 import { searchKeywords } from '../search/settings-search-keywords'
@@ -69,6 +70,7 @@ export function getAdvancedPaneSearchEntries(
   options: { includeDeleteAccount?: boolean } = {}
 ): SettingsSearchEntry[] {
   return [
+    ...getBackgroundActivitySearchEntries(),
     ...getAdvancedNetworkSearchEntries(),
     getAdvancedSearchEntry().http1Compatibility,
     getAdvancedSearchEntry().uninstall,
