@@ -51,3 +51,23 @@ export const longGitDirectoryError = defineFixture({
     }
   }
 })
+
+function failed(patch: Pick<PendingWorktreeCreation, 'error' | 'errorHelp'>) {
+  return defineFixture({
+    width: 760,
+    store: { pendingWorktreeCreations: { [CREATION_ID]: { ...entry, ...patch } } },
+    render: () => (
+      <div className="relative h-32">
+        <WorktreeCreationPanel creationId={CREATION_ID} />
+      </div>
+    )
+  })
+}
+
+export const missingBaseBranch = failed({
+  error: 'No base branch found',
+  errorHelp:
+    'Create an initial commit (for example on main), or select an existing branch in Create From, then try again.'
+})
+
+export const genericFailure = failed({ error: "fatal: couldn't find remote ref feature/missing" })
