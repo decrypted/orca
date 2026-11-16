@@ -7,6 +7,8 @@ import { SearchableSetting } from '../section-layout/SearchableSetting'
 import { SettingsGroupDisclosure } from '../section-layout/SettingsGroupDisclosure'
 import { ReduceVisualEffectsSetting } from './ReduceVisualEffectsSetting'
 import { getReduceVisualEffectsEntries } from './appearance-reduce-visual-effects-search'
+import { ReduceMotionSetting } from './ReduceMotionSetting'
+import { getReduceMotionEntries } from './appearance-reduce-motion-search'
 import { getTitlebarEntries } from './appearance-search'
 import { getMenuBarIconEntries, getSystemTrayEntries } from './appearance-system-presence-search'
 
@@ -25,11 +27,13 @@ export function AppearanceInterfaceAdvancedSettings({
   const searchQuery = useAppStoreKey('settingsSearchQuery')
   const titlebarEntry = getTitlebarEntries()[0]
   const reduceVisualEffectsEntry = getReduceVisualEffectsEntries()[0]
+  const reduceMotionEntry = getReduceMotionEntries()[0]
   const systemTrayEntry = getSystemTrayEntries({ showSystemTray: true })[0]
   const menuBarIconEntry = getMenuBarIconEntries({ showMenuBarIcon: true })[0]
   const advancedEntries = [
     ...getTitlebarEntries(),
     ...getReduceVisualEffectsEntries(),
+    ...getReduceMotionEntries(),
     ...getSystemTrayEntries({ showSystemTray: supportsSystemTray }),
     ...getMenuBarIconEntries({ showMenuBarIcon: isDesktopMac })
   ]
@@ -55,6 +59,12 @@ export function AppearanceInterfaceAdvancedSettings({
       <ReduceVisualEffectsSetting
         entry={reduceVisualEffectsEntry}
         enabled={settings.reduceVisualEffects === true}
+        updateSettings={updateSettings}
+      />
+
+      <ReduceMotionSetting
+        entry={reduceMotionEntry}
+        preference={settings.reduceMotion === 'always' ? 'always' : 'system'}
         updateSettings={updateSettings}
       />
 
