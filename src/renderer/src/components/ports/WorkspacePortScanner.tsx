@@ -26,6 +26,7 @@ import {
   isPortScanVisible,
   useVisiblePortScanAdditions
 } from '@/lib/workspace-ports/use-quiet-port-scan'
+import { useScanTargetsWithoutHeldHosts } from '@/lib/workspace-ports/use-scan-targets-without-held-hosts'
 import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import {
   makeUnavailableScan,
@@ -95,7 +96,7 @@ export function WorkspacePortScanner({ enabled = true }: { enabled?: boolean }):
   const lastRefreshByKeyRef = useRef(new Map<string, { startedAt: number }>())
   const portScanDebounceRef = useRef<PortScanDebounceState>(new Map())
 
-  const scanTargets = useMemo(
+  const catalogScanTargets = useMemo(
     () =>
       workspacePortScanTargets(
         { repos, settings, removedRuntimeEnvironmentIds: removedIds, sharedHosts, relayedHosts },
@@ -104,6 +105,7 @@ export function WorkspacePortScanner({ enabled = true }: { enabled?: boolean }):
       ),
     [repos, settings, removedIds, workspaceHosts, activeHost, sharedHosts, relayedHosts]
   )
+  const scanTargets = useScanTargetsWithoutHeldHosts(catalogScanTargets)
   const scanTargetsSignature = useMemo(
     () => scanTargets.map(workspacePortScanKeyForTarget).sort().join('\n'),
     [scanTargets]
