@@ -6,6 +6,7 @@ import {
   BOT_ITEM_ACTIVITY_DRAW_EVENT,
   BOT_ITEM_COMMENT_SLOT_ATTRIBUTE
 } from './use-bot-item-activity-window'
+import { readPrefersReducedMotion } from '@/hooks/theme/usePrefersReducedMotion'
 
 /** Marks a card so a jump can find it. */
 export const BOT_ITEM_COMMENT_ATTRIBUTE = 'data-bot-item-comment-id'
@@ -58,7 +59,7 @@ export function revealBotItemComment(
   if (!target) {
     return
   }
-  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const still = readPrefersReducedMotion()
   if (drawn) {
     target.scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' })
   } else {
