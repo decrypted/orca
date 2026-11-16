@@ -135,6 +135,9 @@ async function admitConnect(
     if (!quiet && existing.quiet) {
       existing.quiet.active = false
     }
+    if (!automatic) {
+      existing.automatic = false
+    }
     return existing.promise
   }
   const observedAuthority = admittedConnectAuthority(targetId, admissionAuthority)
@@ -168,6 +171,7 @@ async function admitConnect(
   const attempt: ConnectAttempt = {
     authority: getSshProviderAuthority(targetId),
     promise,
+    automatic,
     ...(quietMode ? { quiet: quietMode } : {})
   }
   registered = attempt
