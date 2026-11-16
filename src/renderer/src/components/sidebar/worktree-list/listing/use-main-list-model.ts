@@ -120,7 +120,8 @@ export function useMainSidebarListModel(args: SidebarListModelArgs): SidebarList
       defaultHostId,
       hostLabelOverrides: getHostDisplayLabelOverrides(settings),
       localHostLabel: getLocalExecutionHostLabel(),
-      workspaceHostOrder
+      workspaceHostOrder,
+      hiddenProjectGroupIds: filterState.hiddenProjectGroupIds
     }),
     [
       groupBy,
@@ -156,6 +157,7 @@ export function useMainSidebarListModel(args: SidebarListModelArgs): SidebarList
     repos,
     filterState,
     defaultHostId,
+    projectWindowScope: args.projectWindowScope,
     index,
     domains,
     botListedWorktreeIdentities,

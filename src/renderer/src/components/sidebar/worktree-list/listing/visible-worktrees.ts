@@ -1,3 +1,4 @@
+import { NO_PROJECT_GROUP_FILTER } from '../../../../../../shared/project/groups/project-group-filter'
 import { computeVisibleWorktrees, type VisibleWorktreeOptions } from './compute-visible-worktrees'
 
 import { getWorktreeHostIdentity } from '../../../../../../shared/worktree/host-qualified-identity'
@@ -167,6 +168,8 @@ function computeUnmountedWorkspaceRows(
   const options = {
     ...buildVisibleWorktreeOptionsFromState(state, statuses, repoMap),
     ...filters,
+    // Project and tab windows ignore the group filter, like the project and host filters.
+    ...(projectScope ? { projectGroupFilter: NO_PROJECT_GROUP_FILTER } : {}),
     hasFilters,
     windowOwnership: ownership,
     thisWindowKey,
