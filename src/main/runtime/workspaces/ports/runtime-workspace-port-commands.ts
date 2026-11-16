@@ -16,6 +16,7 @@ import {
   scanWorkspacePortsOnExecutionHost,
   type WorkspacePortExecutionHostDeps
 } from '../../../ports/workspace-port-execution-host'
+import { portDetectionOffScan } from '../../../ports/port-detection-off-scan'
 import { resolveWorktreeHostRouting } from '../catalog/worktree-launch-host-repo'
 import { createRepoRowExecutionHostLookup } from '../../../../shared/execution-host/worktree-execution-host-resolution'
 import {
@@ -36,10 +37,13 @@ export class RuntimeWorkspacePortCommands {
   constructor(private readonly host: RuntimeWorkspacePortHost) {}
 
   async scan(repoId?: string, background = false): Promise<WorkspacePortScanResult> {
-    return scanWorkspacePortProbes(() => this.probes(repoId), {
-      background,
-      repoId
-    })
+    return (
+      portDetectionOffScan(this.host.requireStore().getSettings()) ??
+      scanWorkspacePortProbes(() => this.probes(repoId), {
+        background,
+        repoId
+      })
+    )
   }
 
   async kill(args: WorkspacePortKillRequest): Promise<WorkspacePortKillResult> {
@@ -47,8 +51,17 @@ export class RuntimeWorkspacePortCommands {
   }
 
   // Why the workspace, not a client-named host: this server resolves where the workspace runs.
-  async scanOnHost(worktreeSelector: string): Promise<WorkspacePortHostScanResult> {
+  async scanOnHost(
+    worktreeSelector: string,
+    options: { ignorePortDetectionSetting?: boolean } = {}
+  ): Promise<WorkspacePortHostScanResult> {
     const { executionHostId } = await this.host.resolveRuntimeFileTarget(worktreeSelector)
+    const offScan = options.ignorePortDetectionSetting
+      ? null
+      : portDetectionOffScan(this.host.requireStore().getSettings())
+    if (offScan) {
+      return { ...offScan, executionHostId }
+    }
     return scanWorkspacePortsOnExecutionHost(executionHostId, this.hostDeps())
   }
 
