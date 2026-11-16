@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import type { WorktreeCardProperty } from '../../../../../../shared/ui-chrome/ui-chrome-types'
 import { getWorkspaceCardPropertiesValue } from '../../../../../../shared/workspace-view/workspace-view-options'
+import { isPortDetectionEnabled } from '../../../../../../shared/workspace/ports/port-detection-settings'
 import {
   AGENT_ACTIVITY_DISPLAY_OPTIONS,
   CARD_LAYOUT_OPTIONS,
@@ -46,6 +47,17 @@ function useToggleCardProperty(): (property: WorktreeCardProperty, checked: bool
   )
 }
 
+// Why: hide Ports rather than unselect it, so turning detection back on restores the saved choice.
+function useAvailableCardOptions<T extends { id: WorktreeCardProperty }>(
+  options: readonly T[]
+): readonly T[] {
+  const portDetectionEnabled = useAppStoreKey('settings', isPortDetectionEnabled)
+  return useMemo(
+    () => (portDetectionEnabled ? options : options.filter((opt) => opt.id !== 'ports')),
+    [options, portDetectionEnabled]
+  )
+}
+
 function AgentModelProperty(): React.JSX.Element {
   const t = useTranslate()
   const showAgentModels = useAppStoreKey('showAgentModels', (value) => value === true)
@@ -72,11 +84,12 @@ export function WorktreeCardDisplayMenuItem({
   const toggleProperty = useToggleCardProperty()
   const isV1Card = useAppStore((s) => selectDrawnWorktreeCardStyle(s) === 'v1')
   // Why: v1 draws the PR in its status lane, so the PR/MR row would toggle nothing visible there.
-  const options = useMemo(
+  const styleOptions = useMemo(
     () =>
       getWorktreeCardDisplayOptions(identityScope).filter((opt) => !isV1Card || opt.id !== 'pr'),
     [identityScope, isV1Card]
   )
+  const options = useAvailableCardOptions(styleOptions)
   const detailsRow = useAppStoreKey(
     'settings',
     (settings) => settings?.worktreeCardDetailsRow !== false
@@ -177,7 +190,11 @@ export function WorktreeCardPropertiesMenuItem({
   const agentActivityDisplayMode = useAppStoreKey('agentActivityDisplayMode')
   const setAgentActivityDisplayMode = getAppStoreState().setAgentActivityDisplayMode
   const toggleProperty = useToggleCardProperty()
-  const value = getWorkspaceCardPropertiesValue(worktreeCardProperties, compact)
+  const propertyOptions = useAvailableCardOptions(PROPERTY_OPTIONS)
+  const value = getWorkspaceCardPropertiesValue(
+    worktreeCardProperties.filter((property) => propertyOptions.some((opt) => opt.id === property)),
+    compact
+  )
   return (
     <DropdownMenuSub>
       <DropdownMenuSubTrigger>
@@ -198,7 +215,7 @@ export function WorktreeCardPropertiesMenuItem({
         className="w-48"
         data-workspace-board-preserve-open={boardAttr(preserveWorkspaceBoardOpen)}
       >
-        {PROPERTY_OPTIONS.map((opt) => (
+        {propertyOptions.map((opt) => (
           <DropdownMenuCheckboxItem
             key={opt.id}
             checked={worktreeCardProperties.includes(opt.id)}
