@@ -42,6 +42,7 @@ import type { UiLanguageSettings } from '../i18n/ui-language-settings'
 import type { ChatDeleteSettings } from '../agent-session/chat-deletion/orca-chat-delete'
 import type { UpdateGlobalSettings } from '../updater/automatic-update-mode'
 import type { PortDetectionSettings } from '../workspace/ports/port-detection-settings'
+import type { RemoteHostAutoConnectSettings } from '../remote-runtime/ssh/remote-host-auto-connect-settings'
 
 type DesktopWindowSettings = {
   /** Windows-only: close (X) hides to tray instead of quitting; the tray icon is always present regardless. */
@@ -93,6 +94,7 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
   PRAutoRefreshSettings &
   GiteaGlobalSettings &
   PortDetectionSettings &
+  RemoteHostAutoConnectSettings &
   ManagedAccountNameSettings &
   NewTabMenuSettings &
   UiLanguageSettings &
