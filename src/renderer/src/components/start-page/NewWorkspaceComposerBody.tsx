@@ -12,11 +12,7 @@ import {
 } from '../new-workspace/composer/composer-modal-data'
 import { useComposerSubmitShortcut } from '../new-workspace/composer/use-composer-submit-shortcut'
 import { useCreateAfterEmojiShortcodes } from '../new-workspace/composer/use-create-after-emoji-shortcodes'
-import { toast } from 'sonner'
-import {
-  formatWorkspaceCreateError,
-  getWorkspaceCreateErrorToastMessage
-} from '@/lib/workspace/creation/workspace-create-error-format'
+import { toastWorkspaceCreateError } from '@/lib/workspace/creation/workspace-create-error-toast'
 import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import {
   useManageHostsSettingsAction,
@@ -224,7 +220,7 @@ function useComposerLaunch(
         if (isSubmissionCancelled()) {
           return
         }
-        toast.error(getWorkspaceCreateErrorToastMessage(formatWorkspaceCreateError(error)), {
+        toastWorkspaceCreateError(error, {
           action: {
             label: translate('auto.lib.composerCreateHandoff.reopen', 'Reopen'),
             onClick: () => {
