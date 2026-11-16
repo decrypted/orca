@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { withoutHiddenVmWorktrees } from '@/runtime/ephemeral-vm/vm-create-hidden-checkouts'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../../../shared/execution-host/execution-host'
 import { NO_HIDDEN_PROJECTS } from '../../../../../../shared/project/catalog/hidden-projects'
+import { NO_PROJECT_GROUP_FILTER } from '../../../../../../shared/project/groups/project-group-filter'
 import {
   indexPendingVmCheckouts,
   type PendingVmCheckoutIndex
@@ -66,6 +67,7 @@ function makeVisibleOptions(
     alwaysShowDefaultBranchWorkspace: true,
     repoMap,
     hiddenProjects: NO_HIDDEN_PROJECTS,
+    projectGroupFilter: NO_PROJECT_GROUP_FILTER,
     workspaceHostScope: 'all',
     visibleWorkspaceHostIds: null,
     defaultHostId: LOCAL_EXECUTION_HOST_ID,

@@ -51,6 +51,7 @@ function haveSameVisibleOptions(a: VisibleWorktreeOptions, b: VisibleWorktreeOpt
     a.alwaysShowDefaultBranchWorkspace === b.alwaysShowDefaultBranchWorkspace &&
     a.repoMap === b.repoMap &&
     a.hiddenProjects === b.hiddenProjects &&
+    a.projectGroupFilter === b.projectGroupFilter &&
     a.workspaceHostScope === b.workspaceHostScope &&
     a.visibleWorkspaceHostIds === b.visibleWorkspaceHostIds &&
     a.defaultHostId === b.defaultHostId &&

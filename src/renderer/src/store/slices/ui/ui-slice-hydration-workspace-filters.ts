@@ -16,7 +16,8 @@ import {
 import { preserveStringArrayIdentity } from './ui-slice-hydration-array-identity'
 import {
   normalizeHydratedVisibleWorkspaceHostIds,
-  sanitizePerWorktreePreferences
+  sanitizePerWorktreePreferences,
+  sanitizePersistedRepoIds
 } from './ui-slice-hydration-sanitizers'
 
 export function hydrateWorkspaceFilters(
@@ -59,6 +60,8 @@ export function hydrateWorkspaceFilters(
       validRepoIds.size === 0
         ? persistedFilterRepoIds
         : persistedFilterRepoIds.filter((repoId) => validRepoIds.has(repoId)),
+    // Kept unpruned: a remote host's groups may not have loaded yet, and unlisted ids filter nothing.
+    hiddenProjectGroupIds: sanitizePersistedRepoIds(ui.hiddenProjectGroupIds),
     agentsVisibleHostIds: preserveStringArrayIdentity(
       s.agentsVisibleHostIds,
       normalizeVisibleExecutionHostIds(ui.agentsVisibleHostIds)
