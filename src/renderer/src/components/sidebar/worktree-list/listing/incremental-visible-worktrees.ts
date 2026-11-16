@@ -8,6 +8,7 @@ import type { WorktreeLineage } from '../../../../../../shared/worktree/lineage-
 import type { Worktree } from '../../../../../../shared/worktree/types'
 import { computeVisibleWorktrees, type VisibleWorktreeOptions } from './compute-visible-worktrees'
 import { countRepoStats } from './incremental-stamp-sort-delta'
+import { haveSameProjectScope } from './visible-project-scope'
 
 export type IncrementalVisibleWorktreesState = {
   readonly rowsByRepo: Record<string, Worktree[]>
@@ -53,8 +54,7 @@ function haveSameVisibleOptions(a: VisibleWorktreeOptions, b: VisibleWorktreeOpt
     a.hideWorkspacesFromOtherDevices === b.hideWorkspacesFromOtherDevices &&
     a.pairedDeviceIdsByEnvironment === b.pairedDeviceIdsByEnvironment &&
     a.alwaysShowDefaultBranchWorkspace === b.alwaysShowDefaultBranchWorkspace &&
-    a.repoMap === b.repoMap &&
-    a.hiddenProjects === b.hiddenProjects &&
+    haveSameProjectScope(a, b) &&
     a.workspaceHostScope === b.workspaceHostScope &&
     a.visibleWorkspaceHostIds === b.visibleWorkspaceHostIds &&
     a.defaultHostId === b.defaultHostId &&

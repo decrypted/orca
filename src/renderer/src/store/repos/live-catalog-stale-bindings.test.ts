@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { toRuntimeExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import { NO_HIDDEN_PROJECTS } from '../../../../shared/project/catalog/hidden-projects'
+import { NO_PROJECT_GROUP_FILTER } from '../../../../shared/project/groups/project-group-filter'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import { EMPTY_PAIRED_DEVICE_IDS_BY_ENVIRONMENT } from '../../../../shared/workspace-view/workspace-creator-visibility'
 import type { WorkspaceSessionState } from '../../../../shared/workspace-session/workspace-session-state-types'
@@ -90,6 +91,7 @@ function sidebarRowIds(state: AppState): string[] {
     pairedDeviceIdsByEnvironment: EMPTY_PAIRED_DEVICE_IDS_BY_ENVIRONMENT,
     repoMap: new Map(state.repos.map((repo) => [repo.id, repo])),
     hiddenProjects: NO_HIDDEN_PROJECTS,
+    projectGroupFilter: NO_PROJECT_GROUP_FILTER,
     workspaceHostScope: 'all',
     defaultHostId: HOST,
     worktreeLineageById: {}

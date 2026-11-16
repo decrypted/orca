@@ -42,6 +42,7 @@ import {
 import { isIdleWorkspaceActivity } from '../feed-facts/workspace-activity-facts'
 import { prGroupOfReviewFact } from '../feed-facts/workspace-review-facts'
 import { resolveFeedFolderScope } from '../project-window-folder-scope'
+import { feedProjectGroupScope } from './feed-project-group-scope'
 import {
   filterRepoCandidateMapForProjectWindow,
   filterReposForProjectWindow,
@@ -68,6 +69,8 @@ export type SidebarFeedView = {
   localHostLabel: string
   /** The desktop window's own saved host order, which it writes; a phone reads the host's. */
   workspaceHostOrder?: readonly ExecutionHostId[]
+  /** The desktop window's project-group filter; a phone never sets it. */
+  hiddenProjectGroupIds?: readonly string[]
 }
 
 /** The catalog the feed does not carry: every host's repos (repo.list), groups and projects. */
@@ -139,6 +142,9 @@ export function planSidebarFeedRows(
   const projectWindowScope = extras.projectWindowScope
   const isTabScope = projectWindowScope?.kind === 'tab'
   const hiddenProjects = isTabScope ? NO_HIDDEN_PROJECTS : indexHiddenProjects(repos, defaultHostId)
+  // A scoped window shows its claim whatever the main window filters, as with the project filter.
+  const hiddenGroupIds = projectWindowScope ? undefined : view.hiddenProjectGroupIds
+  const projectGroupScope = feedProjectGroupScope(projectGroups, hiddenGroupIds, repoMap)
   const ownershipFilter = createPoppedOutOwnershipFilter(
     extras.hidePoppedOutWorkspaces === true && !projectWindowScope,
     extras.windowOwnership,
@@ -202,14 +208,15 @@ export function planSidebarFeedRows(
     isFolderProjectAnchor: hiddenProjects.isFolderProjectAnchor,
     filterRepoIds: effectiveFilters.filterRepoIds,
     preserveLineageParentOrder: view.sortBy === 'manual',
-    forcedVisibleWorktreeIds
+    forcedVisibleWorktreeIds,
+    isHiddenByProjectGroup: projectGroupScope.isRowHidden
   })
 
   const visibleHostIdSet = getVisibleSidebarHostIdSet(
     view.visibleWorkspaceHostIds,
     view.workspaceHostScope
   )
-  const visibleRepos = ownershipFilter.filterRepos(
+  const ownedRepos = ownershipFilter.filterRepos(
     projectWindowScope
       ? filterReposForProjectWindow(repos, projectWindowScope)
       : filterReposForVisibleHosts(repos, visibleHostIdSet, defaultHostId),
@@ -225,8 +232,12 @@ export function planSidebarFeedRows(
     hideWorkspacesFromOtherDevices: view.filters.hideWorkspacesFromOtherDevices,
     pairedDeviceIdsByEnvironment
   })
-  const visibleFolderWorkspaces = ownershipFilter.filterFolders(folderScope.visibleFolderWorkspaces)
-  const { visibleProjectGroups } = folderScope
+  const { visibleRepos, visibleFolderWorkspaces, visibleProjectGroups } =
+    projectGroupScope.scopeCatalog({
+      visibleRepos: ownedRepos,
+      visibleFolderWorkspaces: ownershipFilter.filterFolders(folderScope.visibleFolderWorkspaces),
+      visibleProjectGroups: folderScope.visibleProjectGroups
+    })
   const listed = new Set(workspaces.map((entry) => entry.worktree.id))
   const pendingCreations =
     projectWindowScope?.kind === 'pending'
