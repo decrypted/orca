@@ -8,7 +8,7 @@ import type { StructuredChatSleptAtByPaneKey } from '@/store/slices/agent-status
 import { getWorkspaceDeleteLineage } from '../deletion/workspace-delete-lineage'
 import { chatPaneKey } from '../../../../../../shared/agent-session/view/structured-agent-session-projection'
 
-type WorkspaceActivityMaps = {
+export type WorkspaceActivityMaps = {
   tabsByWorktree: Record<string, { id: string }[]>
   ptyIdsByTabId: Record<string, string[]>
   browserTabsByWorktree: Record<string, { id: string }[]>
