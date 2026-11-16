@@ -13,7 +13,6 @@ import { listRelayedWslHosts } from '../../../runtime/environments/relayed-wsl/r
 import { onRelayedWslHostListStale } from '../../../runtime/environments/relayed-wsl/relayed-wsl-host-connection'
 import { RELAYED_WSL_HOST_LIST_STALE_CHANNEL } from '#shared/remote-runtime/relay/relayed-wsl-host-list-channel'
 import { withTestRelayReach } from '#shared/remote-runtime/pairing/runtime-relay-endpoint'
-import { clearRelayDialHolds } from '../../../runtime/environments/connections/runtime-environment-relay-link'
 import type { IpcHandleRegistrar, IpcHandleListener } from '../../lazy-ipc-group'
 import { broadcastToAllWindows } from '../../../host/full-window-broadcast-port'
 import {
@@ -37,8 +36,6 @@ import {
   redactRuntimeEnvironment,
   type PublicKnownRuntimeEnvironment
 } from '#shared/remote-runtime/host-catalog/runtime-environments'
-import { connectThroughOwningService } from '../../../runtime/environments/connectivity/runtime-environment-host-service-ops'
-import { connectRuntimeEnvironmentStatus } from '../../../runtime/environments/connectivity/runtime-environment-connect-status'
 import type { RuntimeRpcResponse } from '#shared/remote-runtime/rpc/runtime-rpc-envelope'
 import type { RuntimeStatus } from '#shared/remote-runtime/session-graph/runtime-session-contracts'
 import { readSettingsWithRuntimeEnvironmentPreference } from '../../../runtime/environments/catalog/runtime-environment-preference'
@@ -68,16 +65,14 @@ import {
   answerTeammateViewStatus
 } from '../../../runtime/environments/teammate-view/teammate-view-channel'
 import { isTeammateViewSelector } from '../../../bots/team-share/teammate-view-caller'
-import { noteRuntimeEnvironmentConnectRequested } from '../../../runtime/environments/pairing/runtime-environment-pairing-refusal-registry'
 import { publicRuntimeEnvironmentWithHostKey } from '../../../runtime/environments/catalog/runtime-environment-host-key'
-import { clearSshCredentialDeclinedForEnvironment } from '../../../ssh/authentication/ssh-credential-decline'
 import {
   disconnectManagedHostOfEnvironmentForUser,
-  disconnectRuntimeEnvironmentForUser,
-  liftSshUserDisconnectForEnvironment
+  disconnectRuntimeEnvironmentForUser
 } from '../../../ssh/application/ssh-host-user-disconnect'
 import { observeWslOrcadHostResponse } from '../../../wsl/orcad/wsl-orcad-host-environments'
 import { getWslHostService } from '../../../wsl/host-lifecycle/wsl-host-service-instance'
+import { connectRuntimeEnvironmentForUser } from './runtime-environment-user-connect'
 import {
   assertWslHostReachable,
   isGatedOffWslHost
@@ -196,13 +191,7 @@ export function registerRuntimeEnvironmentConnectivityHandlers(
       }
       const environment = await resolveEnvironment(getUserDataPath(), args.selector)
       assertWslHostReachable(environment)
-      clearRuntimeEnvironmentManualDisconnect(environment.id)
-      noteRuntimeEnvironmentConnectRequested(environment.id)
-      clearRelayDialHolds(environment.id)
-      clearSshCredentialDeclinedForEnvironment(environment)
-      await liftSshUserDisconnectForEnvironment(environment)
-      await connectThroughOwningService(environment)
-      return connectRuntimeEnvironmentStatus(getUserDataPath(), environment, args.timeoutMs)
+      return connectRuntimeEnvironmentForUser(getUserDataPath(), environment, args.timeoutMs)
     }
   )
 }
