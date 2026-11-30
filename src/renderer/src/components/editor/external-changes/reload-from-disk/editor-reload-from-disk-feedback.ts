@@ -2,6 +2,7 @@ import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import { basename } from '@/lib/path'
 import { useAppStore } from '@/store/index'
+import { readPrefersReducedMotion } from '@/hooks/theme/usePrefersReducedMotion'
 import type { FileContent } from '../../loading/editor-panel-content-types'
 import { reloadEditorFileFromDisk } from './editor-reload-from-disk'
 import type { EditorReloadDeps, EditorReloadOutcome } from './editor-reload-tab-state'
@@ -44,7 +45,7 @@ function pointAtConflictBanner(
     return
   }
   banner.focus({ preventScroll: true })
-  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (!readPrefersReducedMotion()) {
     banner.animate(
       [{ backgroundColor: 'rgb(245 158 11 / 0.28)' }, { backgroundColor: 'rgb(245 158 11 / 0.1)' }],
       { duration: 600, easing: 'ease-out' }
