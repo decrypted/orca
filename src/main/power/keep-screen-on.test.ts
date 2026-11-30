@@ -51,6 +51,12 @@ async function createService(platform: 'darwin' | 'linux') {
       stop: (id) => void electronHolds.delete(id),
       isStarted: (id) => electronHolds.has(id)
     },
+    // A synchronous plugged-in answer, so the battery gate never holds the first decision back.
+    powerSupplyReader: {
+      needsPolling: false,
+      readOnBatteryNow: () => false,
+      read: async () => null
+    },
     logger: { debug: vi.fn(), warn: vi.fn() },
     macosAssertion: new MacosSystemSleepAssertion({
       platform,
