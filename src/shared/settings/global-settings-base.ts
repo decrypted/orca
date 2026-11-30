@@ -1,5 +1,8 @@
 import type { SidebarSectionsIntro } from './sidebar-sections-intro'
-import type { ComputerAwakeMode } from '../app-lifecycle/computer-awake-mode'
+import type {
+  ComputerAwakeMode,
+  ComputerAwakePowerSettings
+} from '../app-lifecycle/computer-awake-mode'
 import type { ProviderAccountOrder } from '../agent-accounts/provider-account-order'
 import type { PausedAccounts } from './paused-accounts'
 import type { WorkspaceChatHistorySettings } from './workspace-chat-history-settings'
@@ -87,6 +90,7 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
   ProjectGroupingClientSettings &
   EmulatorOpeningSettings &
   EmulatorClipboardSettings &
+  ComputerAwakePowerSettings &
   SshRemoteControlSettings &
   ClaudeAgentViewSettings &
   NativeChatGlobalSettings &
