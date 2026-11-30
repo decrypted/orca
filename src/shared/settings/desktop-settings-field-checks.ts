@@ -376,6 +376,10 @@ export const DESK_CHECKS = {
     spec('version:s'),
     obj({ undo: spec('showProjectsSection:b? showBotsSection:b? showThreadsSection:b?') })
   ),
+  computerAwakeOnlyWhilePluggedIn: isBool,
+  computerAwakeLidCloseSleeps: isBool,
+  computerAwakeBatteryFloorPercent: rng(1, 99),
+  computerAwakeTimer: nil(spec('until:n resumeMode:on|off|auto hours:n')),
   uiLanguageBeforePlugin: nil((v) => typeof v === 'string' && normalizeUiLanguage(v) === v),
   managedAccountDisplayNames: rec((k) => ATOMS.op(k, false), opt(ATOMS.sm)),
   terminalQuickCommands: arr(
