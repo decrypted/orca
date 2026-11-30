@@ -18,7 +18,7 @@ import { browserSessionRegistry } from '../../browser/sessions/profiles/browser-
 import { prepareLocalWorktreeRootsForRepos } from '../../workspaces/creation/worktree-root-preparation'
 import { scheduleCurrentWorktreeBaseDirectoryWatcherSync } from '../worktrees/creation/worktree-base-directory-watcher'
 import { haveSameDisabledTuiAgents } from '../../../shared/agent-launch/catalog/tui-agent-selection'
-import { normalizeComputerAwakeMode } from '../../../shared/app-lifecycle/computer-awake-mode'
+import { applyComputerAwakeSettingsUpdate } from '../../power/computer-awake-settings-update'
 
 const SETTINGS_CHANGED_WHITELIST_SET = new Set<string>(SETTINGS_CHANGED_WHITELIST)
 
@@ -65,11 +65,7 @@ export async function applySettingsUpdateSideEffects(args: {
       console.warn('[settings] failed to apply network proxy settings to browser sessions')
     }
   }
-  if ('computerAwakeMode' in sanitizedArgs || 'keepComputerAwakeWhileAgentsRun' in sanitizedArgs) {
-    agentAwakeService?.setMode(
-      normalizeComputerAwakeMode(result.computerAwakeMode, result.keepComputerAwakeWhileAgentsRun)
-    )
-  }
+  applyComputerAwakeSettingsUpdate(agentAwakeService, sanitizedArgs, result)
   const { getClaudeAgentViewService } = await import('../../claude/agent-view/agent-view-service')
   await getClaudeAgentViewService().reconcile(result)
   const hookSettingChanged =
