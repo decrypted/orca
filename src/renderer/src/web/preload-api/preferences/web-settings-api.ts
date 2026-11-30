@@ -3,7 +3,9 @@ import type { GlobalSettings } from '../../../../../shared/settings/global-setti
 import { legacyMatchTerminalSidebarWrite } from '../../../../../shared/plugins/appearance/plugin-theme-settings'
 import {
   computerAwakeSettingsForMode,
-  normalizeComputerAwakeMode
+  computerAwakeSettingsForSelection,
+  normalizeComputerAwakeMode,
+  readComputerAwakeSelection
 } from '../../../../../shared/app-lifecycle/computer-awake-mode'
 import { normalizeTerminalCursorStyleDefault } from '../../../../../shared/terminal/appearance/terminal-cursor-style-settings'
 import { normalizeDefaultWorktreeHostId } from '../../../../../shared/execution-host/default-worktree-host'
@@ -75,12 +77,7 @@ export function createWebSettingsApi(): Pick<Partial<PreloadApi>, 'agentAwake'> 
         if ('computerAwakeMode' in sanitizedUpdates) {
           Object.assign(
             sanitizedUpdates,
-            computerAwakeSettingsForMode(
-              normalizeComputerAwakeMode(
-                sanitizedUpdates.computerAwakeMode,
-                sanitizedUpdates.keepComputerAwakeWhileAgentsRun
-              )
-            )
+            computerAwakeSettingsForSelection(readComputerAwakeSelection(sanitizedUpdates))
           )
         } else if ('keepComputerAwakeWhileAgentsRun' in sanitizedUpdates) {
           Object.assign(
@@ -148,7 +145,9 @@ export function createWebSettingsApi(): Pick<Partial<PreloadApi>, 'agentAwake'> 
             settings.computerAwakeMode,
             settings.keepComputerAwakeWhileAgentsRun
           ),
-          active: false
+          active: false,
+          hasBattery: null,
+          lidInhibitAvailable: false
         }
       },
       onChanged: () => noopUnsubscribe

@@ -6330,7 +6330,11 @@
             "tooltipOff": "컴퓨터 절전 방지: 꺼짐",
             "onDescription": "이 컴퓨터가 절전 모드로 전환되지 않도록 항상 유지",
             "autoDescription": "에이전트가 작업하는 동안 절전 모드로 전환되지 않도록 유지",
-            "offDescription": "시스템의 기본 절전 동작 허용"
+            "offDescription": "시스템의 기본 절전 동작 허용",
+            "timerHeading": "절전 방지 시간",
+            "pausedOnBattery": "배터리 사용 중 일시 중지됨",
+            "pausedLowBattery": "{{percent}} 미만으로 일시 중지됨",
+            "batterySettings": "배터리 및 덮개 설정…"
           },
           "StatusBar": {
             "9659e38343": "포트",
@@ -13279,12 +13283,15 @@
           "modeDescriptionDefault": "에이전트 모드는 에이전트가 작업하는 동안 절전을 방지하며, 전원 설정에서 허용하면 덮개를 닫아도 유지됩니다.",
           "lidNoteMac": "덮개를 닫으면 이 Mac은 여전히 절전 모드로 전환됩니다.",
           "lidNoteWindows": "뚜껑 닫기 동작은 이 기기의 전원 설정을 따릅니다.",
-          "lidNoteDefault": "전원 설정에서 허용하면 덮개를 닫아도 기기가 깨어 있도록 Orca가 요청합니다."
+          "lidNoteDefault": "전원 설정에서 허용하면 덮개를 닫아도 기기가 깨어 있도록 Orca가 요청합니다.",
+          "timerUntil": "{{time}}까지",
+          "modeDescriptionLidSleeps": "에이전트 모드는 에이전트가 작업하는 동안 절전을 방지합니다. logind가 절전 잠금을 따르도록 설정되지 않은 한 (LidSwitchIgnoreInhibited=no) 덮개를 닫으면 이 기기는 절전 모드로 전환됩니다."
         },
         "AgentAwakeSetting": {
           "on": "켜짐",
           "auto": "에이전트",
-          "off": "꺼짐"
+          "off": "꺼짐",
+          "timerActive": "{{until}}, 이후 {{mode}}"
         },
         "RepositoryGitHubAccountSection": {
           "unsupported": "이 런타임의 GitHub CLI는 계정 바인딩을 지원하기에는 너무 오래되었습니다(gh ≥ 2.40 필요).",
@@ -15769,6 +15776,15 @@
           "repoCustomArgs": "저장소 사용자 지정 인수",
           "repoCustomPrompt": "저장소 사용자 지정 프롬프트",
           "usingGlobalSettings": "전역 설정 사용 중"
+        },
+        "AgentAwakeBatterySettings": {
+          "onlyWhilePluggedIn": "전원 연결 시에만",
+          "onlyWhilePluggedInDescription": "배터리 전원에서는 평소처럼 절전 모드로 전환되며, 다시 전원에 연결하면 절전 방지가 재개됩니다.",
+          "floorLabel": "배터리 사용 시 일시 중지 기준",
+          "floorDescription": "이 충전량 아래에서는 다시 전원에 연결할 때까지 평소처럼 절전 모드로 전환됩니다.",
+          "lidLabel": "덮개를 닫으면 컴퓨터를 절전 모드로 전환",
+          "lidDescription": "끄면 전원 정책이 허용하는 범위에서 덮개를 닫아도 깨어 있도록 이 기기에 요청합니다.",
+          "windowsNoFloor": "Windows는 Orca에 충전량을 제공하지 않으므로 배터리 사용 시 충전량 제한 없이 절전 모드가 방지됩니다."
         }
       },
       "right": {

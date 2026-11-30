@@ -7797,7 +7797,11 @@
             "tooltipOff": "Computer wach halten: Aus",
             "onDescription": "Diesen Computer dauerhaft wach halten",
             "autoDescription": "Wach bleiben, solange ein Agent arbeitet",
-            "offDescription": "Normalen Systemruhezustand zulassen"
+            "offDescription": "Normalen Systemruhezustand zulassen",
+            "timerHeading": "Wach halten für",
+            "pausedOnBattery": "Im Akkubetrieb pausiert",
+            "pausedLowBattery": "Pausiert unter {{percent}}",
+            "batterySettings": "Akku- und Deckeleinstellungen…"
           },
           "RuntimeHostStatusRow": {
             "previous_connection_closed": "Die vorherige Verbindung wurde geschlossen",
@@ -14410,7 +14414,9 @@
           "modeDescriptionDefault": "Der Agentenmodus verhindert den Ruhezustand, während Agenten arbeiten, auch bei geschlossenem Deckel, sofern die Energieeinstellungen es erlauben.",
           "lidNoteWindows": "Das Verhalten beim Zuklappen richtet sich nach den Energieeinstellungen dieses Geräts.",
           "lidNoteMac": "Beim Zuklappen wechselt dieser Mac weiterhin in den Ruhezustand.",
-          "lidNoteDefault": "Orca fordert an, dass dieses Gerät bei geschlossenem Deckel wach bleibt, sofern die Energieeinstellungen es erlauben."
+          "lidNoteDefault": "Orca fordert an, dass dieses Gerät bei geschlossenem Deckel wach bleibt, sofern die Energieeinstellungen es erlauben.",
+          "timerUntil": "Bis {{time}}",
+          "modeDescriptionLidSleeps": "Der Agentenmodus verhindert den Ruhezustand, während Agenten arbeiten. Beim Zuklappen geht dieses Gerät trotzdem in den Ruhezustand, außer logind ist so eingestellt, dass es Schlafsperren beachtet (LidSwitchIgnoreInhibited=no)."
         },
         "agent-status-hooks-copy": {
           "7707c15abb": "Agentenstatus-Hooks",
@@ -15448,7 +15454,8 @@
         "AgentAwakeSetting": {
           "on": "Ein",
           "auto": "Agent",
-          "off": "Aus"
+          "off": "Aus",
+          "timerActive": "{{until}}, danach {{mode}}"
         },
         "RepositoryGitHubAccountSection": {
           "unsupported": "Die GitHub-CLI dieser Laufzeitumgebung ist für die Kontozuordnung zu alt (gh ≥ 2.40 erforderlich).",
@@ -16832,6 +16839,15 @@
           "repoCustomArgs": "Benutzerdefinierte Repository-Argumente",
           "repoCustomPrompt": "Benutzerdefinierter Repository-Prompt",
           "usingGlobalSettings": "Globale Einstellungen werden verwendet"
+        },
+        "AgentAwakeBatterySettings": {
+          "onlyWhilePluggedIn": "Nur mit Netzteil",
+          "onlyWhilePluggedInDescription": "Im Akkubetrieb schläft der Computer normal; das Wachhalten setzt wieder ein, sobald er angeschlossen ist.",
+          "floorLabel": "Im Akkubetrieb pausieren unter",
+          "floorDescription": "Unter diesem Ladestand schläft der Computer normal, bis er wieder angeschlossen ist.",
+          "lidLabel": "Zuklappen versetzt den Computer in den Ruhezustand",
+          "lidDescription": "Aus bittet dieses Gerät, auch zugeklappt wach zu bleiben, sofern seine Energierichtlinie das erlaubt.",
+          "windowsNoFloor": "Windows liefert Orca keinen Ladestand, daher bleibt der Computer im Akkubetrieb ohne Ladegrenze wach."
         }
       },
       "right": {
