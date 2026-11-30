@@ -102,3 +102,20 @@
     transition: none !important;
   }
 }
+
+/* The Reduce motion setting; this file is imported outside main.css, which owns motion-reduce. */
+:where(:root[data-reduce-motion]) {
+  [data-worker-dock-morph],
+  [data-worker-dock-clip],
+  [data-worker-dock-header] {
+    transition: none;
+  }
+
+  [data-worker-dock-morph] [data-worker-dock-actions],
+  [data-worker-dock-morph] [data-worker-dock-actions] button,
+  [data-worker-dock-morph] [data-worker-dock-morph-row] {
+    animation: none !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
