@@ -10,7 +10,7 @@ import {
 } from '../../../shared/perf-notices/perf-notice-settings'
 import { registerLazySettingsImportAndAppIconHandlers } from './lazy-settings-import-and-app-icon-ipc'
 import type { AgentAwakeService } from '../../power/agent-awake-service'
-import { normalizeComputerAwakeMode } from '../../../shared/app-lifecycle/computer-awake-mode'
+import { applyComputerAwakeSettingsUpdate } from '../../power/computer-awake-settings-update'
 import { applyAutomaticUpdatesSetting } from '../../updater/updater-service-slot'
 import { readSettingsWithRuntimeEnvironmentPreference } from '../runtime-environments/catalog/runtime-environment-preference'
 import { getRuntimeEnvironmentRegistryRoot } from '../runtime-environments/catalog/runtime-environment-registry-root'
@@ -44,21 +44,7 @@ export function registerSettingsHandlers(
     if ('automaticUpdateMode' in updates || 'automaticUpdates' in updates) {
       applyAutomaticUpdatesSetting()
     }
-    const modeChanged =
-      'computerAwakeMode' in updates || 'keepComputerAwakeWhileAgentsRun' in updates
-    if ('keepScreenOn' in updates || modeChanged) {
-      agentAwakeService?.applySettings({
-        ...('keepScreenOn' in updates ? { keepScreenOn: updates.keepScreenOn === true } : {}),
-        ...(modeChanged
-          ? {
-              mode: normalizeComputerAwakeMode(
-                updates.computerAwakeMode ?? settings.computerAwakeMode,
-                updates.keepComputerAwakeWhileAgentsRun ?? settings.keepComputerAwakeWhileAgentsRun
-              )
-            }
-          : {})
-      })
-    }
+    applyComputerAwakeSettingsUpdate(agentAwakeService, updates, settings)
     const rendererUpdates =
       'experimentalSharedCodexServers' in updates ||
       'experimentalSharedCodexServersUserSet' in updates

@@ -17,7 +17,8 @@ import {
 } from '../../../shared/remote-runtime/pairing/mobile-pairing-custom-address'
 import {
   computerAwakeSettingsForMode,
-  normalizeComputerAwakeMode
+  computerAwakeSettingsForSelection,
+  readComputerAwakeSelection
 } from '../../../shared/app-lifecycle/computer-awake-mode'
 import {
   automaticUpdateSettingsForMode,
@@ -74,12 +75,7 @@ export async function handleSettingsSet(
   if ('computerAwakeMode' in sanitizedArgs) {
     Object.assign(
       sanitizedArgs,
-      computerAwakeSettingsForMode(
-        normalizeComputerAwakeMode(
-          sanitizedArgs.computerAwakeMode,
-          sanitizedArgs.keepComputerAwakeWhileAgentsRun
-        )
-      )
+      computerAwakeSettingsForSelection(readComputerAwakeSelection(sanitizedArgs))
     )
   } else if ('keepComputerAwakeWhileAgentsRun' in sanitizedArgs) {
     Object.assign(

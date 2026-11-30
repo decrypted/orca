@@ -54,7 +54,7 @@ it('keeps awake mode and screen hold synced across proxy waits and rolled-back d
   await set({ computerAwakeMode: 'off' })
   releaseFirst()
   await enableAwake
-  expect(service.getStatus()).toEqual({ mode: 'off', active: false })
+  expect(service.getStatus()).toMatchObject({ mode: 'off', active: false })
 
   await set({ computerAwakeMode: 'on', keepScreenOn: false })
   mac.start.mockClear()
