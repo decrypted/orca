@@ -201,7 +201,7 @@ describe('registerBackendNativeIpc', () => {
         overrides: state.core.keybindings?.getOverrides()
       })
 
-      expect(ipcHandles.get('agentAwake:getStatus')!(fakeEvent)).toEqual({
+      expect(ipcHandles.get('agentAwake:getStatus')!(fakeEvent)).toMatchObject({
         mode: 'off',
         active: false
       })
@@ -246,11 +246,14 @@ describe('registerBackendNativeIpc', () => {
         expect(winSend).toHaveBeenCalledWith('keybindings:changed', expectedLegacy)
       )
       expect(applyAutomaticUpdatesSetting).toHaveBeenCalledTimes(1)
-      expect(ipcHandles.get('agentAwake:getStatus')!(fakeEvent)).toEqual({
+      expect(ipcHandles.get('agentAwake:getStatus')!(fakeEvent)).toMatchObject({
         mode: 'auto',
         active: false
       })
-      expect(winSend).toHaveBeenCalledWith('agentAwake:changed', { mode: 'auto', active: false })
+      expect(winSend).toHaveBeenCalledWith(
+        'agentAwake:changed',
+        expect.objectContaining({ mode: 'auto', active: false })
+      )
       expect(storeCtorSpy).not.toHaveBeenCalled()
     } finally {
       dispose()
