@@ -12,6 +12,7 @@ import {
   computerAwakeSettingsForMode,
   normalizeComputerAwakeMode
 } from '../../../../../shared/app-lifecycle/computer-awake-mode'
+import { readComputerAwakePowerPolicy } from '../../../../../shared/app-lifecycle/computer-awake-power-policy'
 
 export function KeepAwakeCard(props: {
   settings: GlobalSettings
@@ -43,7 +44,11 @@ export function KeepAwakeCard(props: {
                   'settings.keepAwake.teamDisabled',
                   'Keep computer awake is turned off by your team.'
                 )
-              : getAgentAwakeDescription(undefined, t)}
+              : getAgentAwakeDescription(
+                  undefined,
+                  t,
+                  readComputerAwakePowerPolicy(settings).lidCloseSleeps
+                )}
           </p>
         </div>
         <Switch
