@@ -6,7 +6,7 @@ import {
 } from '../../shared/app-lifecycle/computer-awake-power-policy'
 import type { AgentAwakeService } from './agent-awake-service'
 
-// Lives here, not in settings.ts: that handler sits at the max-lines limit upstream.
+// Lives here, not in the settings handler: upstream's settings files sit at the max-lines limit.
 export function applyComputerAwakeSettingsUpdate(
   service: AgentAwakeService | undefined,
   changed: Partial<GlobalSettings>,

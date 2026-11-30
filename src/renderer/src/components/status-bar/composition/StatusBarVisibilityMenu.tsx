@@ -1,17 +1,25 @@
-import { Activity, GitCommitHorizontal, Plug, Server } from 'lucide-react'
+import { Activity, Blocks, GitCommitHorizontal, Plug, Server } from 'lucide-react'
 import React from 'react'
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuShortcut,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
+import { ShortcutKeyCombo } from '@/components/ui/ShortcutKeyCombo'
+import { useShortcutKeyComboDetails } from '@/lib/keyboard/useShortcutLabel'
+import { togglePluginsSettings } from '@/components/settings/navigation/open-plugins-settings'
+import { shouldShowPluginsStatusSegment } from '@/components/app-rail/plugins-rail-page-visibility'
+import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
+import { useAppStore } from '@/store/index'
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import { ClaudeIcon, MiniMaxIcon, OpenAIIcon, OpenCodeGoIcon } from '../accounts/provider-icons'
 import { useTranslate } from '@/i18n/use-translate'
 import { isStatusBarItemAvailable } from './status-bar-agent-gating'
 import type { StatusBarController } from './use-status-bar-controller'
-import { useAppStore } from '../../../store/index'
 import { isPortDetectionEnabled } from '../../../../../shared/workspace/ports/port-detection-settings'
 
 export function StatusBarVisibilityMenu({
@@ -29,6 +37,10 @@ export function StatusBarVisibilityMenu({
     statusBarItems,
     toggleStatusBarItem
   } = controller
+  // Plugins moved here from its status bar icon; with the app rail on it lives on the rail instead.
+  const showPlugins =
+    useAppStore((s) => shouldShowPluginsStatusSegment(s.settings)) && !isPairedWebClientWindow()
+  const pluginsShortcut = useShortcutKeyComboDetails('view.plugins')
   const portDetectionEnabled = useAppStore((s) => isPortDetectionEnabled(s.settings))
 
   return (
@@ -183,6 +195,28 @@ export function StatusBarVisibilityMenu({
           <GitCommitHorizontal className="size-3.5" />
           {t('editor.gitBlame.statusBarItem', 'Git Blame')}
         </DropdownMenuCheckboxItem>
+        {showPlugins ? (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onSelect={togglePluginsSettings}>
+              <Blocks className="size-3.5" />
+              {t('auto.components.settings.PluginsSettingsSection.title', 'Plugins')}
+              {pluginsShortcut.length > 0 ? (
+                <DropdownMenuShortcut>
+                  <span className="inline-flex items-center gap-1">
+                    {pluginsShortcut.map((combo) => (
+                      <ShortcutKeyCombo
+                        key={`${combo.doubleTap}:${combo.keys.join('+')}`}
+                        keys={combo.keys}
+                        doubleTap={combo.doubleTap}
+                      />
+                    ))}
+                  </span>
+                </DropdownMenuShortcut>
+              ) : null}
+            </DropdownMenuItem>
+          </>
+        ) : null}
       </DropdownMenuContent>
     </DropdownMenu>
   )

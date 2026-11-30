@@ -1,4 +1,5 @@
 import { ipcMain } from 'electron'
+import type { IpcHandleRegistrar } from '../../lazy-ipc-handle-group'
 import type {
   OrcadManagedConversionResult,
   OrcadManagedPendingMigrationRow
@@ -9,8 +10,11 @@ import { conversionCollaborators } from '../../../managed-server/lifecycle/orcad
 import { requiredString } from './orcad-runtime-lifecycle-handlers'
 import { asUserHostAction } from '../../ssh/remote-host-auto-connect-hold'
 
-export function registerOrcadRuntimeConversionHandlers(getUserDataPath: () => string): void {
-  ipcMain.handle(
+export function registerOrcadRuntimeConversionHandlers(
+  getUserDataPath: () => string,
+  ipc: IpcHandleRegistrar = ipcMain
+): void {
+  ipc.handle(
     'runtimeEnvironments:convertSshHostToManagedOrcad',
     (
       _event,
@@ -28,7 +32,7 @@ export function registerOrcadRuntimeConversionHandlers(getUserDataPath: () => st
       )
     }
   )
-  ipcMain.handle(
+  ipc.handle(
     'runtimeEnvironments:listPendingOrcadMigrations',
     (): OrcadManagedPendingMigrationRow[] => listPendingManagedOrcadMigrations(getUserDataPath())
   )

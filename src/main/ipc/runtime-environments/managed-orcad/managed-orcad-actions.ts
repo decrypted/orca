@@ -28,6 +28,7 @@ import {
   resumeRuntimeEnvironmentStatus
 } from '../../ssh/ssh-host-user-disconnect'
 import { releaseUnlinkedHostTransport } from '../../ssh/ssh-session-teardown'
+import { forgetWslHostEnvironment } from '../../wsl/wsl-host-forget'
 import { asUserConnect } from '../../ssh/remote-host-auto-connect-hold'
 import type { ManagedServerActions } from '../../../runtime/hosts/management/managed-server-actions-registry'
 import {
@@ -61,7 +62,8 @@ export function createManagedOrcadActions(
     releaseHostTransport: releaseUnlinkedHostTransport
   }
   return {
-    status: (selector) => getManagedOrcadRuntimeStatus(userDataPath(), selector),
+    status: (selector, options) =>
+      getManagedOrcadRuntimeStatus(userDataPath(), selector, undefined, options),
     update: (selector, force, pastLiveTerminals, endInProcessTerminals) =>
       asExplicitServerAction(userDataPath(), selector, async () => {
         const result = await updateManagedOrcadEnvironment(userDataPath(), {
@@ -109,8 +111,12 @@ export function createManagedOrcadActions(
     },
     cancelStop: async (selector) => await cancelManagedOrcadStop(userDataPath(), { selector }),
     forget: async (selector) => {
+      const wslHost = await forgetWslHostEnvironment(userDataPath(), selector, unlinkPolicy)
+      if (wslHost) {
+        return wslHost
+      }
       const result = await forgetManagedOrcadEnvironment(userDataPath(), { selector }, unlinkPolicy)
-      if (result.outcome === 'forgotten') {
+      if (result.outcome === 'forgotten' && result.sshTargetId) {
         options.clearHostServerStatus(result.sshTargetId)
       }
       return result
@@ -121,7 +127,7 @@ export function createManagedOrcadActions(
         { selector },
         unlinkPolicy
       )
-      if (result.outcome === 'forgotten') {
+      if (result.outcome === 'forgotten' && result.sshTargetId) {
         options.clearHostServerStatus(result.sshTargetId)
       }
       return result

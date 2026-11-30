@@ -13,13 +13,14 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useAppStore } from '@/store/index'
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
+import { useOrcaTeamFeatureBlocked } from '@/lib/orca-team-policy'
+import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../../shared/orca-profiles/orca-cloud-team-policy'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { formatMinutesDuration } from '@/i18n/ui-intl-formatters'
 import {
   AGENT_AWAKE_SETTING_ID,
   formatAgentAwakeBatteryPercent,
-  getAgentAwakeLidNote,
   getAgentAwakeModeLabel,
   getAgentAwakeTimerLabel,
   getAgentAwakeTitle
@@ -30,7 +31,9 @@ import {
   computerAwakeSettingsForTimer,
   normalizeComputerAwakeMode,
   readComputerAwakeSelection,
-  startComputerAwakeTimer
+  startComputerAwakeTimer,
+  type ComputerAwakeMode,
+  type ComputerAwakeSelection
 } from '../../../../shared/app-lifecycle/computer-awake-mode'
 import {
   readComputerAwakePowerPolicy,
@@ -63,8 +66,41 @@ function activityLabel(
     : t('auto.components.status.bar.CaffeinateStatusSegment.inactive', 'Inactive')
 }
 
+function tooltipLabel(mode: ComputerAwakeMode, active: boolean, t: Translate = translate): string {
+  if (mode === 'on') {
+    return t(
+      'auto.components.status.bar.CaffeinateStatusSegment.tooltipOn',
+      'Keep computer awake: On'
+    )
+  }
+  if (mode === 'auto') {
+    return active
+      ? t(
+          'auto.components.status.bar.CaffeinateStatusSegment.tooltipAutoActive',
+          'Keep computer awake: Active'
+        )
+      : t(
+          'auto.components.status.bar.CaffeinateStatusSegment.tooltipAutoIdle',
+          'Keep computer awake: Idle'
+        )
+  }
+  return t(
+    'auto.components.status.bar.CaffeinateStatusSegment.tooltipOff',
+    'Keep computer awake: Off'
+  )
+}
+
+// Outside the component: reading the clock is an event-time effect, not render work.
+function timerSettingsStartingNow(
+  selection: ComputerAwakeSelection,
+  hours: number
+): ReturnType<typeof computerAwakeSettingsForTimer> {
+  return computerAwakeSettingsForTimer(startComputerAwakeTimer(selection, hours, Date.now()))
+}
+
 export function CaffeinateStatusSegment(): React.JSX.Element | null {
   const t = useTranslate()
+  const blocked = useOrcaTeamFeatureBlocked(ORCA_CLOUD_TEAM_POLICY_FLAGS.keepAwake)
   const settings = useAppStore((state) => state.settings)
   const updateSettings = useAppStore((state) => state.updateSettings)
   const selection = readComputerAwakeSelection(settings)
@@ -76,7 +112,7 @@ export function CaffeinateStatusSegment(): React.JSX.Element | null {
   const serviceStatus = useComputerAwakeStatus()
   const powerControls = getComputerAwakePowerControls(serviceStatus)
 
-  if (isPairedWebClientWindow()) {
+  if (isPairedWebClientWindow() || blocked) {
     return null
   }
 
@@ -87,6 +123,12 @@ export function CaffeinateStatusSegment(): React.JSX.Element | null {
   const title = getAgentAwakeTitle(t)
   const modeLabel = timer ? getAgentAwakeTimerLabel(timer, t) : getAgentAwakeModeLabel(mode, t)
   const statusText = `${modeLabel} · ${activityLabel(active, paused, powerPolicy.batteryFloorPercent, t)}`
+  // A pause or a running timer says more than upstream's plain mode tooltip.
+  const tooltipStatus = paused
+    ? activityLabel(active, paused, powerPolicy.batteryFloorPercent, t)
+    : timer
+      ? modeLabel
+      : null
   const ariaLabel = t(
     'auto.components.status.bar.CaffeinateStatusSegment.ariaLabel',
     '{{title}}, {{status}}',
@@ -98,9 +140,7 @@ export function CaffeinateStatusSegment(): React.JSX.Element | null {
   }
 
   const startTimer = (hours: number): void => {
-    void updateSettings(
-      computerAwakeSettingsForTimer(startComputerAwakeTimer(selection, hours, Date.now()))
-    )
+    void updateSettings(timerSettingsStartingNow(selection, hours))
   }
 
   return (
@@ -111,22 +151,22 @@ export function CaffeinateStatusSegment(): React.JSX.Element | null {
             <button
               type="button"
               {...STATUS_BAR_CONTEXT_MENU_EXEMPT_PROPS}
-              className="inline-flex cursor-pointer items-center gap-1 rounded px-1 py-0.5 text-muted-foreground transition-colors hover:bg-accent/70 hover:text-foreground"
+              className="inline-flex cursor-pointer items-center rounded px-1 py-0.5 text-muted-foreground transition-colors hover:bg-accent/70 hover:text-foreground"
               aria-label={ariaLabel}
             >
+              {/* Icon only: the mode and whether it is keeping awake are in the tooltip and menu. */}
               <Coffee className={`size-3 ${active ? 'text-foreground' : ''}`} />
-              <span className="text-[11px] font-medium">{modeLabel}</span>
-              <span
-                aria-hidden
-                className={`size-1.5 rounded-full ${
-                  active ? 'bg-foreground' : 'bg-muted-foreground/40'
-                }`}
-              />
             </button>
           </DropdownMenuTrigger>
         </TooltipTrigger>
         <TooltipContent side="top" sideOffset={6}>
-          {ariaLabel}. {getAgentAwakeLidNote(undefined, t, powerPolicy.lidCloseSleeps)}
+          {tooltipStatus
+            ? t(
+                'auto.components.status.bar.CaffeinateStatusSegment.tooltipStatus',
+                'Keep computer awake: {{status}}',
+                { status: tooltipStatus }
+              )
+            : tooltipLabel(mode, active, t)}
         </TooltipContent>
       </Tooltip>
       <DropdownMenuContent

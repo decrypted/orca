@@ -11,11 +11,11 @@ import { AgentAwakeStatusLease, type AgentAwakeStatus } from './agent-awake-stat
 import { ComputerAwakeTimerLease } from './computer-awake-timer-lease'
 import { ComputerAwakePowerGate } from './computer-awake-power-gate'
 import { createPowerSupplyReader } from './power-supply-reader'
+import { PowerSaveBlockerHandle, type BlockerLogContext } from './power-save-blocker-handle'
 import type {
   AgentAwakeLogger,
   AgentAwakeServiceOptions,
-  PlatformAwakeAssertion,
-  PowerSaveBlocker
+  PlatformAwakeAssertion
 } from './agent-awake-service-options'
 import type {
   ComputerAwakePause,
@@ -27,11 +27,11 @@ export type WslHostAwakeStatus = { paneKey: string; receivedAt: number }
 
 export class AgentAwakeService {
   private mode: ComputerAwakeMode = 'off'
+  private blockedByTeam = false
   private readonly onTimerExpired: ((resumeMode: ComputerAwakeMode) => void) | null
-  private blockerId: number | null = null
   private readonly statusListeners = new Set<(status: ComputerAwakeStatus) => void>()
   private lastPublishedStatus: ComputerAwakeStatus | null = null
-  private readonly blocker: PowerSaveBlocker
+  private readonly blocker: PowerSaveBlockerHandle
   private readonly linuxAssertion: PlatformAwakeAssertion
   private readonly logger: AgentAwakeLogger
   private readonly macosAssertion: PlatformAwakeAssertion
@@ -46,8 +46,8 @@ export class AgentAwakeService {
   private readonly unsubscribeResume: (() => void) | null
 
   constructor(options: AgentAwakeServiceOptions = {}) {
-    this.blocker = options.blocker ?? powerSaveBlocker
     this.logger = options.logger ?? console
+    this.blocker = new PowerSaveBlockerHandle(options.blocker ?? powerSaveBlocker, this.logger)
     this.now = options.now ?? Date.now
     this.onTimerExpired = options.onTimerExpired ?? null
     this.statusLease = new AgentAwakeStatusLease(this.now, () => this.refresh('stale-expiry'))
@@ -105,6 +105,14 @@ export class AgentAwakeService {
     this.mode = normalized
     this.timerLease.set(nextTimer)
     this.refresh('settings-change')
+  }
+
+  setBlockedByTeam(blocked: boolean): void {
+    if (this.blockedByTeam === blocked) {
+      return
+    }
+    this.blockedByTeam = blocked
+    this.refresh('team-policy-change')
   }
 
   setPowerPolicy(policy: ComputerAwakePowerPolicy): void {
@@ -165,7 +173,7 @@ export class AgentAwakeService {
     }
     const last = this.lastPublishedStatus
     // A paused block stays released whatever the agents do, so only an idle Agent mode reacts.
-    if (this.mode === 'auto' && last?.active !== true && !last?.paused) {
+    if (this.effectiveMode() === 'auto' && last?.active !== true && !last?.paused) {
       this.applyAwakeDecision('status-freshness', 1)
     }
   }
@@ -195,9 +203,13 @@ export class AgentAwakeService {
     this.statusLease.dispose()
     this.wslHostStatusLease.dispose()
     this.unsubscribeResume?.()
-    this.stopBlocker('dispose')
+    this.blocker.stop('dispose', this.blockerLogContext(0))
     this.macosAssertion.dispose()
     this.linuxAssertion.dispose()
+  }
+
+  private effectiveMode(): ComputerAwakeMode {
+    return this.blockedByTeam ? 'off' : this.mode
   }
 
   private refresh(reason: string): void {
@@ -211,7 +223,8 @@ export class AgentAwakeService {
   }
 
   private isBlockWanted(runningStatusCount: number): boolean {
-    return this.mode === 'on' || (this.mode === 'auto' && runningStatusCount > 0)
+    const mode = this.effectiveMode()
+    return mode === 'on' || (mode === 'auto' && runningStatusCount > 0)
   }
 
   private applyAwakeDecision(reason: string, runningStatusCount: number): void {
@@ -223,13 +236,16 @@ export class AgentAwakeService {
         this.macosAssertion.start(reason)
       )
       if (this.platform !== 'darwin' || !macosAssertionActive) {
-        this.startBlocker(reason, runningStatusCount)
+        this.blocker.start(reason, this.blockerLogContext(runningStatusCount))
       } else {
-        this.stopBlocker('macos-assertion-active', runningStatusCount)
+        this.blocker.stop('macos-assertion-active', this.blockerLogContext(runningStatusCount))
       }
       this.runAssertion('start Linux lid sleep assertion', () => this.linuxAssertion.start(reason))
     } else {
-      this.stopBlocker(paused ? `paused-${paused}` : reason, runningStatusCount)
+      this.blocker.stop(
+        paused ? `paused-${paused}` : reason,
+        this.blockerLogContext(runningStatusCount)
+      )
       this.runAssertion('stop macOS system sleep assertion', () => this.macosAssertion.stop(reason))
       this.runAssertion('stop Linux lid sleep assertion', () => this.linuxAssertion.stop(reason))
     }
@@ -238,7 +254,7 @@ export class AgentAwakeService {
 
   private buildStatus(active: boolean, paused: ComputerAwakePause | null): ComputerAwakeStatus {
     return {
-      mode: this.mode,
+      mode: this.effectiveMode(),
       active,
       ...(paused ? { paused } : {}),
       hasBattery: this.powerGate.getHasBattery(),
@@ -258,28 +274,12 @@ export class AgentAwakeService {
     }
   }
 
-  private getEligibleRunningStatusCount(): number {
-    return this.statusLease.countEligible() + this.wslHostStatusLease.countEligible()
+  private blockerLogContext(runningStatusCount: number): BlockerLogContext {
+    return { mode: this.mode, runningStatusCount }
   }
 
-  private startBlocker(reason: string, runningStatusCount: number): void {
-    if (this.blockerId !== null) {
-      if (this.reconcileBlocker('start-reconcile')) {
-        return
-      }
-    }
-    try {
-      const id = this.blocker.start('prevent-display-sleep')
-      this.blockerId = id
-      this.reconcileBlocker('post-start')
-    } catch (err) {
-      this.logger.warn('[agent-awake] failed to start blocker', {
-        reason,
-        mode: this.mode,
-        runningStatusCount,
-        error: err
-      })
-    }
+  private getEligibleRunningStatusCount(): number {
+    return this.statusLease.countEligible() + this.wslHostStatusLease.countEligible()
   }
 
   private runAssertion(action: string, run: () => boolean | void): boolean {
@@ -288,46 +288,6 @@ export class AgentAwakeService {
     } catch (err) {
       this.logger.warn(`[agent-awake] failed to ${action}`, { mode: this.mode, error: err })
       return false
-    }
-  }
-
-  private stopBlocker(reason: string, runningStatusCount = 0): void {
-    if (this.blockerId === null) {
-      return
-    }
-    const id = this.blockerId
-    try {
-      this.blocker.stop(id)
-    } catch (err) {
-      this.logger.warn('[agent-awake] failed to stop blocker', {
-        reason,
-        mode: this.mode,
-        runningStatusCount,
-        blockerId: id,
-        error: err
-      })
-    }
-    this.reconcileBlocker('post-stop')
-  }
-
-  private reconcileBlocker(reason: string): boolean {
-    if (this.blockerId === null) {
-      return false
-    }
-    const id = this.blockerId
-    try {
-      const isStarted = this.blocker.isStarted(id)
-      if (!isStarted) {
-        this.blockerId = null
-      }
-      return isStarted
-    } catch (err) {
-      this.logger.warn('[agent-awake] failed to reconcile blocker', {
-        reason,
-        blockerId: id,
-        error: err
-      })
-      return true
     }
   }
 }

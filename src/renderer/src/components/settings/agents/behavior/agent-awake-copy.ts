@@ -81,8 +81,7 @@ export function getAgentAwakeDescription(
 
 export function getAgentAwakeLidNote(
   userAgent = typeof navigator === 'undefined' ? '' : navigator.userAgent,
-  t: Translate = translate,
-  lidCloseSleeps = true
+  t: Translate = translate
 ): string {
   if (userAgent.includes('Windows')) {
     return t(
@@ -94,12 +93,6 @@ export function getAgentAwakeLidNote(
     return t(
       'auto.components.settings.agent-awake-copy.lidNoteMac',
       'Prevents idle sleep with the lid open; closing the lid still puts this Mac to sleep.'
-    )
-  }
-  if (lidCloseSleeps) {
-    return t(
-      'auto.components.settings.agent-awake-copy.lidNoteLidSleeps',
-      'Closing the lid still puts this device to sleep, unless logind is set to honor sleep locks (LidSwitchIgnoreInhibited=no).'
     )
   }
   return t(
