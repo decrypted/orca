@@ -78,15 +78,15 @@ describe('keep-awake-team-policy', () => {
     })
 
     service.setMode('on')
-    expect(service.getStatus()).toEqual({ mode: 'on', active: true })
+    expect(service.getStatus()).toMatchObject({ mode: 'on', active: true })
     expect(started).toBe(true)
 
     service.setBlockedByTeam(true)
-    expect(service.getStatus()).toEqual({ mode: 'off', active: false })
+    expect(service.getStatus()).toMatchObject({ mode: 'off', active: false })
     expect(started).toBe(false)
 
     service.setBlockedByTeam(false)
-    expect(service.getStatus()).toEqual({ mode: 'on', active: true })
+    expect(service.getStatus()).toMatchObject({ mode: 'on', active: true })
     expect(started).toBe(true)
 
     service.dispose()

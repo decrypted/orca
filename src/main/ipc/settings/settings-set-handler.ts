@@ -16,7 +16,8 @@ import {
 } from '../../../shared/remote-runtime/pairing/mobile-pairing-custom-address'
 import {
   computerAwakeSettingsForMode,
-  normalizeComputerAwakeMode
+  computerAwakeSettingsForSelection,
+  readComputerAwakeSelection
 } from '../../../shared/app-lifecycle/computer-awake-mode'
 import { resolveAiVaultSearchSettings } from '../../../shared/ai-vault/search/ai-vault-search-settings'
 import { applySettingsUpdateSideEffects } from './settings-update-side-effects'
@@ -39,12 +40,7 @@ export async function handleSettingsSet(
   if ('computerAwakeMode' in sanitizedArgs) {
     Object.assign(
       sanitizedArgs,
-      computerAwakeSettingsForMode(
-        normalizeComputerAwakeMode(
-          sanitizedArgs.computerAwakeMode,
-          sanitizedArgs.keepComputerAwakeWhileAgentsRun
-        )
-      )
+      computerAwakeSettingsForSelection(readComputerAwakeSelection(sanitizedArgs))
     )
   } else if ('keepComputerAwakeWhileAgentsRun' in sanitizedArgs) {
     Object.assign(
