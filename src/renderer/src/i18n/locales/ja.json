@@ -6311,7 +6311,11 @@
             "tooltipOff": "コンピュータをスリープさせない: オフ",
             "onDescription": "このコンピュータを常にスリープさせない",
             "autoDescription": "Agent の作業中はスリープさせない",
-            "offDescription": "通常のシステムスリープを許可する"
+            "offDescription": "通常のシステムスリープを許可する",
+            "timerHeading": "スリープさせない時間",
+            "pausedOnBattery": "バッテリー駆動中のため一時停止",
+            "pausedLowBattery": "{{percent}} 未満のため一時停止",
+            "batterySettings": "バッテリーと蓋の設定…"
           },
           "StatusBar": {
             "9659e38343": "ポート",
@@ -13297,12 +13301,15 @@
           "modeDescriptionDefault": "Agent モードは作業中のスリープを防ぎます。電源設定で許可されていれば、蓋を閉じても動作を続けます。",
           "lidNoteMac": "蓋を閉じると、この Mac はスリープします。",
           "lidNoteWindows": "蓋を閉じる動作は、このデバイスの電源設定に従います。",
-          "lidNoteDefault": "電源設定で許可されていれば、Orca は蓋を閉じてもこのデバイスをスリープさせないよう要求します。"
+          "lidNoteDefault": "電源設定で許可されていれば、Orca は蓋を閉じてもこのデバイスをスリープさせないよう要求します。",
+          "timerUntil": "{{time}} まで",
+          "modeDescriptionLidSleeps": "Agent モードは作業中のスリープを防ぎます。logind がスリープロックを尊重する設定 (LidSwitchIgnoreInhibited=no) でない限り、蓋を閉じるとこのデバイスはスリープします。"
         },
         "AgentAwakeSetting": {
           "on": "オン",
           "auto": "Agent",
-          "off": "オフ"
+          "off": "オフ",
+          "timerActive": "{{until}}、その後 {{mode}}"
         },
         "RepositoryGitHubAccountSection": {
           "unsupported": "このランタイムの GitHub CLI はアカウントバインディングには古すぎます (gh ≥ 2.40 が必要です)。",
@@ -15744,6 +15751,15 @@
           "repoCustomArgs": "リポジトリのカスタム引数",
           "repoCustomPrompt": "リポジトリのカスタムプロンプト",
           "usingGlobalSettings": "グローバル設定を使用中"
+        },
+        "AgentAwakeBatterySettings": {
+          "onlyWhilePluggedIn": "電源接続時のみ",
+          "onlyWhilePluggedInDescription": "バッテリー駆動中は通常どおりスリープし、電源に接続すると再びスリープを防ぎます。",
+          "floorLabel": "バッテリー駆動時に一時停止する残量",
+          "floorDescription": "この残量を下回ると、再び電源に接続するまで通常どおりスリープします。",
+          "lidLabel": "蓋を閉じるとコンピュータをスリープする",
+          "lidDescription": "オフにすると、電源ポリシーの範囲内で蓋を閉じてもスリープしないようこのデバイスに要求します。",
+          "windowsNoFloor": "Windows は Orca にバッテリー残量を提供しないため、バッテリー駆動中は残量の制限なくスリープしません。"
         }
       },
       "right": {
