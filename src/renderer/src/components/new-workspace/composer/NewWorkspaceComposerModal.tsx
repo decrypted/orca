@@ -1,9 +1,5 @@
-import type { ComposerModalData } from './composer-modal-data'
-import { toast } from 'sonner'
-import {
-  formatWorkspaceCreateError,
-  getWorkspaceCreateErrorNotice
-} from '@/lib/workspace/creation/workspace-create-error-format'
+import { hasComposerModalUnsavedDraft, type ComposerModalData } from './composer-modal-data'
+import { toastWorkspaceCreateError } from '@/lib/workspace/creation/workspace-create-error-toast'
 import type {
   AgentPickerDraft,
   AgentPickerEntry
@@ -11,6 +7,10 @@ import type {
 import { agentChoicePending } from '@/lib/agent-session/launch/inventory/host-chat-program'
 import type { AgentLaunchSurface } from '@/lib/agent-session/launch/routing/agent-session-launch-plan'
 import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import {
+  useManageHostsSettingsAction,
+  useManageProjectsSettingsAction
+} from '@/components/new-workspace/type-ahead/manage-settings-navigation'
 import { useAppStore } from '@/store/index'
 import {
   AgentSettingsDialog,
@@ -256,9 +256,7 @@ function QuickTabBody({
           linkedWorkItem: cardProps.linkedWorkItem,
           recovery: { ...quickAgentPick, agent: quickAgent, note: cardProps.note }
         }
-        const notice = getWorkspaceCreateErrorNotice(formatWorkspaceCreateError(error))
-        toast.error(notice.title, {
-          description: notice.description,
+        toastWorkspaceCreateError(error, {
           action: {
             label: translate('auto.lib.composerCreateHandoff.reopen', 'Reopen'),
             onClick: () => {
@@ -338,6 +336,10 @@ function QuickTabBody({
     return () => removeAppKeyListener('keydown', onKeyDown)
   }, [active, composerRef, createDisabled, handleCreate, nestedDialogOpen])
 
+  const hasUnsavedDraft = hasComposerModalUnsavedDraft(cardProps, modalData, pickerDraft)
+  const handleManageProjects = useManageProjectsSettingsAction(hasUnsavedDraft)
+  const handleManageHosts = useManageHostsSettingsAction(hasUnsavedDraft)
+
   return (
     <>
       <DialogHeader className="gap-1">
@@ -395,6 +397,8 @@ function QuickTabBody({
         onAddProjectOverride={handleOpenAddProject}
         onAddProjectEntryRequest={handleOpenAddProjectEntryRequest}
         onNestedDialogOpenChange={handleNestedDialogOpenChange}
+        onManageProjects={handleManageProjects}
+        onManageHosts={handleManageHosts}
       />
       {agentSettingsMounted ? (
         <Suspense fallback={null}>
