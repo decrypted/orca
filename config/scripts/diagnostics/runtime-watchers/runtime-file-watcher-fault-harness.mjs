@@ -2,7 +2,7 @@ import { createRequire } from 'node:module'
 import { existsSync } from 'node:fs'
 import { mkdtemp, realpath, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { basename, join, resolve } from 'node:path'
 import { build } from 'esbuild'
 
 const ENTRY_PATH = resolve('out/main/parcel-watcher-process-entry.js')
@@ -45,6 +45,8 @@ function nextMatchingEvent(register, predicate, label) {
 }
 
 async function loadSupervisor(bundleDir) {
+  // App-less hosts fork the child beside their own bundle, never from cwd; the built entry keeps its chunks and node_modules.
+  await writeFile(join(bundleDir, basename(ENTRY_PATH)), `require(${JSON.stringify(ENTRY_PATH)})\n`)
   const outfile = join(bundleDir, 'watcher-supervisor.cjs')
   await build({
     entryPoints: [SUPERVISOR_SOURCE],
