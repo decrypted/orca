@@ -95,7 +95,8 @@ export function useVisibleSidebarWorktrees(args: {
   const lineageParentIdentities = useAppStoreWithHostStatuses(selectSidebarLineageParentIdentities)
   const projectGroupFilter = useAppStore(selectProjectGroupFilter)
 
-  const needsActivityMaps = !showSleepingWorkspaces || sortBy === 'smart'
+  // With sleeping workspaces shown, visibility filtering short-circuits isSleeping and never reads activity maps.
+  const needsActivityMaps = !showSleepingWorkspaces
   const tabsByWorktree = useAppStore((s) =>
     needsActivityMaps ? getVisibleWorktreeTerminalActivityTabs(s.tabsByWorktree) : null
   )
