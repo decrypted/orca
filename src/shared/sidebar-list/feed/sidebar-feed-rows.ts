@@ -213,6 +213,7 @@ export function planSidebarFeedRows(
     sortBy: view.sortBy,
     worktrees: visibleWorktrees,
     repoMap,
+    repos,
     repoOfWorktree: index.repoOf,
     prGroupOf: (worktree) =>
       prGroupOfReviewFact(domains.review.get(getWorktreeHostIdentity(worktree))),
@@ -278,7 +279,8 @@ export function renderSidebarFeedRows(
     localHostLabel: view.localHostLabel,
     collapsedHostKeys: collapsed,
     forceCollapseHosts,
-    preferProjectGrouping: true
+    preferProjectGrouping: true,
+    getProjectGroupHostIds: planned.plan.getProjectGroupHostIds
   })
   const sectionRows = planned.hostScoped
     ? scopeHostSectionCollapse({ rows: sectioned, plannedRows: rows, collapsedGroups: collapsed })
@@ -294,14 +296,8 @@ export function buildSidebarFeedRows(
   extras: SidebarFeedWindowExtras & FeedLineagePolicy = {}
 ): SidebarFeedRows {
   const index = indexSidebarFeed(domains, catalog.repos, extras)
-  const planned = planSidebarFeedRows(
-    domains,
-    index,
-    catalog,
-    view,
-    rankSidebarFeedWorktrees(index, view.sortBy),
-    extras
-  )
+  const ranked = rankSidebarFeedWorktrees(index, view.sortBy)
+  const planned = planSidebarFeedRows(domains, index, catalog, view, ranked, extras)
   const { rows, sectionRows } = renderSidebarFeedRows(planned, view, view.collapsedGroups)
   const active = {
     worktreeId: domains.desktop?.desktopActive.worktreeId ?? null,
