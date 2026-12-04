@@ -43,6 +43,7 @@ import {
 } from '@/store/appearance/worktree-card-style'
 import { saveWorktreeCardStyle } from '../../workspace-card/template/save-worktree-card-style'
 import { useWorktreeCardStyleLabels } from '../../workspace-card/template/use-worktree-card-style-labels'
+import { SidebarProjectGroupFilterSection } from './SidebarProjectGroupFilterSection'
 
 const getAppStoreState = (): ReturnType<typeof useAppStore.getState> => useAppStore.getState()
 const clearProjectFilter = (): void => getAppStoreState().setFilterRepoIds([])
@@ -224,7 +225,8 @@ export function WorkspaceOptionsMenuItems({
   const runtimeEnvironmentCount = useAppStore((s) => s.runtimeEnvironments.length)
   const runtimeEnvironmentCatalogHydrated = useAppStore((s) => s.runtimeEnvironmentCatalogHydrated)
   const { hostOptions } = useSidebarHostScopeOptions()
-  const sections = getShownWorkspaceViewSections({
+  const hasProjectGroups = useAppStore((s) => s.projectGroups.length > 0)
+  const shownSections = getShownWorkspaceViewSections({
     groupBy,
     hideSleepingWorkspaces: !showSleepingWorkspaces,
     hideWorkspacesFromOtherDevices,
@@ -233,6 +235,11 @@ export function WorkspaceOptionsMenuItems({
     projectCount: repoCount,
     mayHaveServerHosts: !runtimeEnvironmentCatalogHydrated || runtimeEnvironmentCount > 0
   })
+  // The group filter is desktop-only, so it is not in the shared option table the phone renders.
+  const sections: ReturnType<typeof getShownWorkspaceViewSections> =
+    hasProjectGroups && shownSections[0]?.section !== 'show'
+      ? [{ section: 'show' as const, options: [] }, ...shownSections]
+      : shownSections
 
   return (
     <>
@@ -270,6 +277,11 @@ export function WorkspaceOptionsMenuItems({
           })}
           {/* Desktop-only: bots live on this computer, so it stays out of the shared option list. */}
           {section === 'filters' && <HideBotCreatedFilterRow />}
+          {section === 'show' && (
+            <SidebarProjectGroupFilterSection
+              preserveWorkspaceBoardOpen={preserveWorkspaceBoardOpen}
+            />
+          )}
         </Fragment>
       ))}
     </>
