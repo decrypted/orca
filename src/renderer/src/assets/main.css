@@ -2372,10 +2372,12 @@ html.native-shell .app-layout {
   animation: orca-palette-skeleton-shimmer 1.45s ease-in-out infinite;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .palette-skeleton-bar::after {
-    animation: none;
-    display: none;
+.palette-skeleton-bar {
+  @variant motion-reduce {
+    &::after {
+      animation: none;
+      display: none;
+    }
   }
 }
 
