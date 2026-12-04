@@ -36,7 +36,6 @@ export function buildRemoteSettingsSections(
     isWebClient,
     isDev,
     optInOnlyExperiments,
-    worktreeCardStyleInSettings,
     accountSelfDeleteAvailable = false
   }: SettingsNavigationBuildOptions,
   runtimeEnvironmentsSearchEntry: SettingsNavSection['searchEntries'][number],
@@ -143,10 +142,7 @@ export function buildRemoteSettingsSections(
         'New features that are still taking shape. Give them a try.'
       ),
       icon: FlaskConical,
-      searchEntries: getExperimentalPaneSearchEntries(
-        optInOnlyExperiments,
-        worktreeCardStyleInSettings === true
-      ),
+      searchEntries: getExperimentalPaneSearchEntries(optInOnlyExperiments),
       group: 'experimental'
     },
     ...(showDesktopOnlySettings
