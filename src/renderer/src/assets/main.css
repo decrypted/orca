@@ -1112,8 +1112,8 @@ body[data-modal-overlay-open]
   animation: media-stage-crossfade 120ms ease-out;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .media-stage-crossfade {
+.media-stage-crossfade {
+  @variant motion-reduce {
     animation: none;
   }
 }
