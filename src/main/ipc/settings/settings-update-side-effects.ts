@@ -18,6 +18,7 @@ import { browserSessionRegistry } from '../../browser/sessions/profiles/browser-
 import { prepareLocalWorktreeRootsForRepos } from '../../workspaces/creation/worktree-root-preparation'
 import { scheduleCurrentWorktreeBaseDirectoryWatcherSync } from '../worktrees/creation/worktree-base-directory-watcher'
 import { haveSameDisabledTuiAgents } from '../../../shared/agent-launch/catalog/tui-agent-selection'
+import { hermesLaunchNeedsPlugin } from '../../hermes/hermes-arguments-profile'
 import { applyComputerAwakeSettingsUpdate } from '../../power/computer-awake-settings-update'
 
 const SETTINGS_CHANGED_WHITELIST_SET = new Set<string>(SETTINGS_CHANGED_WHITELIST)
@@ -74,7 +75,8 @@ export async function applySettingsUpdateSideEffects(args: {
         before.agentStatusHooksEnabled !== result.agentStatusHooksEnabled)) ||
     ('disabledTuiAgents' in sanitizedArgs &&
       !haveSameDisabledTuiAgents(before.disabledTuiAgents, result.disabledTuiAgents))
-  if (hookSettingChanged) {
+  const hermesOnly = !hookSettingChanged && hermesLaunchNeedsPlugin(before, result)
+  if (hookSettingChanged || hermesOnly) {
     try {
       const [{ applyAgentStatusHooksEnabled }, { recordManagedHookInstallFailure }] =
         await Promise.all([
@@ -82,6 +84,7 @@ export async function applySettingsUpdateSideEffects(args: {
           import('../../agent-hooks/installation/install-telemetry')
         ])
       await applyAgentStatusHooksEnabled(result.agentStatusHooksEnabled, result, {
+        agents: hermesOnly ? ['hermes'] : undefined,
         userInitiated: true,
         shouldHydrateShellPath: app.isPackaged,
         onInstallError: recordManagedHookInstallFailure,

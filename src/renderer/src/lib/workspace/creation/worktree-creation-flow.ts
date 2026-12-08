@@ -17,10 +17,7 @@ import {
   getInitialWorktreeCreationPhase,
   getWorktreeCreationIndeterminate
 } from '@/lib/workspace/creation/worktree-creation-flow-startup'
-import {
-  formatWorkspaceCreateError,
-  getWorkspaceCreateErrorNotice
-} from '@/lib/workspace/creation/workspace-create-error-format'
+import { formatWorkspaceCreateError } from '@/lib/workspace/creation/workspace-create-error-format'
 
 type ContinueBackgroundWorktreeCreationOptions = {
   revealCreationSurface?: boolean
@@ -35,12 +32,7 @@ function startWorktreeCreation(creationId: string, request: WorktreeCreationRequ
     if (!store.pendingWorktreeCreations[creationId]) {
       return
     }
-    showWorktreeCreationError(
-      store,
-      creationId,
-      originView,
-      getWorkspaceCreateErrorNotice(formatWorkspaceCreateError(error))
-    )
+    showWorktreeCreationError(store, creationId, originView, formatWorkspaceCreateError(error))
   })
 }
 

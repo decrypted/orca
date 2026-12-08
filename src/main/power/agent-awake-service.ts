@@ -28,6 +28,8 @@ export type WslHostAwakeStatus = { paneKey: string; receivedAt: number }
 export class AgentAwakeService {
   private mode: ComputerAwakeMode = 'off'
   private blockedByTeam = false
+  // Why separate from published active: a failing blocker must not be retried on every hook heartbeat.
+  private blockRequested = false
   private readonly onTimerExpired: ((resumeMode: ComputerAwakeMode) => void) | null
   private readonly statusListeners = new Set<(status: ComputerAwakeStatus) => void>()
   private lastPublishedStatus: ComputerAwakeStatus | null = null
@@ -173,7 +175,7 @@ export class AgentAwakeService {
     }
     const last = this.lastPublishedStatus
     // A paused block stays released whatever the agents do, so only an idle Agent mode reacts.
-    if (this.effectiveMode() === 'auto' && last?.active !== true && !last?.paused) {
+    if (this.effectiveMode() === 'auto' && !this.blockRequested && !last?.paused) {
       this.applyAwakeDecision('status-freshness', 1)
     }
   }
@@ -182,7 +184,9 @@ export class AgentAwakeService {
     this.powerGate.primeBatteryAnswer()
     const wanted = this.isBlockWanted(this.getEligibleRunningStatusCount())
     const paused = wanted ? this.powerGate.getPause() : null
-    const active = wanted && !paused && !this.powerGate.isAwaitingFirstAnswer()
+    // Why: active means a sleep blocker is held, which only the last decision knows.
+    const held = this.lastPublishedStatus?.active ?? false
+    const active = held && wanted && !paused && !this.powerGate.isAwaitingFirstAnswer()
     return this.buildStatus(active, paused)
   }
 
@@ -231,16 +235,20 @@ export class AgentAwakeService {
     const paused = this.powerGate.evaluate(this.isBlockWanted(runningStatusCount))
     const shouldBlock =
       this.isBlockWanted(runningStatusCount) && !paused && !this.powerGate.isAwaitingFirstAnswer()
+    this.blockRequested = shouldBlock
+    let held = false
     if (shouldBlock) {
+      // First: a failing Linux assertion re-enters refresh, and this call's result must publish last.
+      this.runAssertion('start Linux lid sleep assertion', () => this.linuxAssertion.start(reason))
       const macosAssertionActive = this.runAssertion('start macOS system sleep assertion', () =>
         this.macosAssertion.start(reason)
       )
       if (this.platform !== 'darwin' || !macosAssertionActive) {
-        this.blocker.start(reason, this.blockerLogContext(runningStatusCount))
+        held = this.blocker.start(reason, this.blockerLogContext(runningStatusCount))
       } else {
         this.blocker.stop('macos-assertion-active', this.blockerLogContext(runningStatusCount))
+        held = true
       }
-      this.runAssertion('start Linux lid sleep assertion', () => this.linuxAssertion.start(reason))
     } else {
       this.blocker.stop(
         paused ? `paused-${paused}` : reason,
@@ -249,7 +257,7 @@ export class AgentAwakeService {
       this.runAssertion('stop macOS system sleep assertion', () => this.macosAssertion.stop(reason))
       this.runAssertion('stop Linux lid sleep assertion', () => this.linuxAssertion.stop(reason))
     }
-    this.publishStatus(this.buildStatus(shouldBlock, paused))
+    this.publishStatus(this.buildStatus(held, paused))
   }
 
   private buildStatus(active: boolean, paused: ComputerAwakePause | null): ComputerAwakeStatus {

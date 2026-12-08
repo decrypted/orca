@@ -8,6 +8,7 @@ import { clearSshCredentialDeclinedForEnvironment } from '../../../ssh/authentic
 import { asUserConnect } from '../../ssh/remote-host-auto-connect-hold'
 import { liftSshUserDisconnectForEnvironment } from '../../ssh/ssh-host-user-disconnect'
 import { noteRuntimeEnvironmentConnectRequested } from '../pairing/runtime-environment-pairing-refusal-registry'
+import { clearRelayDialHolds } from '../connections/runtime-environment-relay-link'
 import { getRuntimeEnvironmentStatus } from '../status/runtime-environment-status-probe'
 import { connectThroughOwningService } from './runtime-environment-host-service-ops'
 import { clearRuntimeEnvironmentManualDisconnect } from './runtime-environment-manual-disconnect'
@@ -21,6 +22,7 @@ export function connectRuntimeEnvironmentForUser(
   return asUserConnect(getRuntimeSshAccess(environment)?.sshTargetId, async () => {
     clearRuntimeEnvironmentManualDisconnect(environment.id)
     noteRuntimeEnvironmentConnectRequested(environment.id)
+    clearRelayDialHolds(environment.id)
     clearSshCredentialDeclinedForEnvironment(environment)
     await liftSshUserDisconnectForEnvironment(environment)
     await connectThroughOwningService(environment)

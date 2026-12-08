@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AgentAwakeService } from './agent-awake-service'
+import type { AgentAwakeStatus } from './agent-awake-status-lease'
 import { createLinuxPowerSupplyReader, type PowerSupplyReader } from './power-supply-reader'
 import type { PowerSupplyState } from '../../shared/app-lifecycle/computer-awake-power-policy'
 
@@ -218,5 +219,70 @@ describe('readLinuxPowerSupply', () => {
   it('reports no battery on a desktop', async () => {
     const root = await supplyDir({ AC: { type: 'Mains', online: '1' } })
     await expect(createLinuxPowerSupplyReader(root).read(true)).resolves.toBeNull()
+  })
+})
+
+describe('AgentAwakeService blocker state', () => {
+  function createBlockerService(start: () => number, isStarted: () => boolean = () => true) {
+    const published = vi.fn()
+    const service = new AgentAwakeService({
+      blocker: { start, stop: vi.fn(), isStarted },
+      powerSupplyReader: {
+        needsPolling: false,
+        read: async () => null,
+        readOnBatteryNow: () => false
+      },
+      linuxAssertion: { start: vi.fn(() => false), stop: vi.fn(), dispose: vi.fn() },
+      macosAssertion: { start: vi.fn(() => false), stop: vi.fn(), dispose: vi.fn() },
+      logger: { debug: vi.fn(), warn: vi.fn() },
+      platform: 'win32',
+      powerMonitor: null
+    })
+    service.subscribe(published)
+    return { service, published }
+  }
+
+  it('reports inactive until the sleep blocker actually starts', () => {
+    let fail = true
+    const { service, published } = createBlockerService(() => {
+      if (fail) {
+        throw new Error('blocker unavailable')
+      }
+      return 7
+    })
+
+    service.setMode('on')
+    expect(service.getStatus()).toMatchObject({ mode: 'on', active: false })
+    expect(published).toHaveBeenLastCalledWith(expect.objectContaining({ active: false }))
+
+    fail = false
+    service.setBlockedByTeam(true)
+    service.setBlockedByTeam(false)
+    expect(service.getStatus()).toMatchObject({ mode: 'on', active: true })
+    expect(published).toHaveBeenLastCalledWith(expect.objectContaining({ active: true }))
+    service.dispose()
+  })
+
+  it('does not retry a failed blocker on every agent heartbeat in auto mode', () => {
+    vi.useFakeTimers({ now: 1_000_000 })
+    const start = vi.fn(() => 7)
+    const { service } = createBlockerService(start, () => false)
+    const working: AgentAwakeStatus = {
+      paneKey: 'pane-1',
+      state: 'working',
+      receivedAt: 1_000_000,
+      observedInCurrentRuntime: true
+    }
+
+    service.setMode('auto')
+    service.updateStatus(working.paneKey, working)
+    expect(start).toHaveBeenCalledTimes(1)
+    expect(service.getStatus()).toMatchObject({ mode: 'auto', active: false })
+
+    for (let i = 0; i < 5; i++) {
+      service.observeStatusFreshness(working)
+    }
+    expect(start).toHaveBeenCalledTimes(1)
+    service.dispose()
   })
 })

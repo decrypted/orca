@@ -12,22 +12,24 @@ export class PowerSaveBlockerHandle {
     private readonly logger: AgentAwakeLogger
   ) {}
 
-  start(reason: string, context: BlockerLogContext): void {
+  /** Whether a blocker is running once started and re-checked. */
+  start(reason: string, context: BlockerLogContext): boolean {
     if (this.blockerId !== null) {
       if (this.reconcile('start-reconcile')) {
-        return
+        return true
       }
     }
     try {
       const id = this.blocker.start('prevent-display-sleep')
       this.blockerId = id
-      this.reconcile('post-start')
+      return this.reconcile('post-start')
     } catch (err) {
       this.logger.warn('[agent-awake] failed to start blocker', {
         reason,
         ...context,
         error: err
       })
+      return false
     }
   }
 

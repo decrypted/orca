@@ -145,7 +145,7 @@ const SidebarFilter = React.memo(function SidebarFilter({
         <TooltipTrigger asChild>
           <DropdownMenuTrigger asChild>
             <Button
-              variant="ghost"
+              variant="ghost-muted"
               size="icon-xs"
               type="button"
               aria-label={
@@ -157,7 +157,6 @@ const SidebarFilter = React.memo(function SidebarFilter({
                     )
                   : t('auto.components.sidebar.SidebarFilter.f506a1262a', 'Filter workspaces')
               }
-              className="text-muted-foreground"
               data-workspace-board-preserve-open={preserveWorkspaceBoardOpen ? '' : undefined}
             >
               <ListFilter className="size-3.5" strokeWidth={2.25} />
