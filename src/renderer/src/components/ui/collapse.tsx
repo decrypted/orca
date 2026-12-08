@@ -3,16 +3,14 @@
 import * as React from 'react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { cn } from '@/lib/class-names'
+import { readPrefersReducedMotion } from '@/hooks/theme/usePrefersReducedMotion'
 import { Collapsible, CollapsibleContent } from './collapsible'
 
 function canAnimateCollapseElement(el: HTMLElement | null): boolean {
   if (!el || typeof window === 'undefined' || typeof getComputedStyle !== 'function') {
     return false
   }
-  if (
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  ) {
+  if (readPrefersReducedMotion()) {
     return false
   }
   return getComputedStyle(el).display === 'grid'
