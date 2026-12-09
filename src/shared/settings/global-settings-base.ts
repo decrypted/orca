@@ -50,7 +50,11 @@ import type { UpdateGlobalSettings } from '../updater/automatic-update-mode'
 import type { AutomaticAccountSwitchSettings } from './host-owned-settings'
 import type { GeminiUsageSettings } from '../agent-usage/gemini-usage-settings'
 import type { UncHostGlobalSettings } from '../file-access/unc-host'
-import type { WslDriveLegacyGitSetting } from '../remote-runtime/wsl-hosts/wsl-hosts-setting'
+import type {
+  WslBridgeRemovalNoticeSetting,
+  WslDriveLegacyGitSetting
+} from '../remote-runtime/wsl-hosts/wsl-hosts-setting'
+import type { WslDriveRuntimeAskSetting } from '../wsl-move/wsl-drive-runtime-ask'
 import type { PortDetectionSettings } from '../workspace/ports/port-detection-settings'
 import type { RemoteHostAutoConnectSettings } from '../remote-runtime/ssh/remote-host-auto-connect-settings'
 import type { ReduceMotionSettings } from '../accessibility/reduce-motion-settings'
@@ -119,7 +123,9 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
   ChatDeleteSettings &
   FloatingWorkspaceRolloutSettings &
   WorkspaceBoardRolloutSettings &
-  WslDriveLegacyGitSetting & {
+  WslDriveLegacyGitSetting &
+  WslDriveRuntimeAskSetting &
+  WslBridgeRemovalNoticeSetting & {
     /** On by default: compact a long idle Claude chat before its prompt cache expires. */
     nativeChatIdleCompaction?: boolean
     providerAccountOrder?: ProviderAccountOrder

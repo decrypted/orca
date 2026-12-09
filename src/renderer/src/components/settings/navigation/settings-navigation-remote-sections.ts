@@ -178,7 +178,7 @@ export function buildRemoteSettingsSections(
 /** One page per project, last in Settings as projects are last in the sidebar. */
 export function buildProjectSettingsSections(
   {
-    isWindowsTerminalHost,
+    isLocalWindowsHost,
     repos,
     projectGroups = [],
     projectGrouping
@@ -235,7 +235,8 @@ export function buildProjectSettingsSections(
           : (setups[0]?.path ?? representativeRepo.path)
       const searchEntries = getRepositoryPaneSearchEntries(
         representativeRepo,
-        { windowsRuntimeSupported: isWindowsTerminalHost },
+        // Local projects live on this desktop, whichever host the Settings scope shows.
+        { windowsRuntimeSupported: isLocalWindowsHost },
         t
       )
       return {
