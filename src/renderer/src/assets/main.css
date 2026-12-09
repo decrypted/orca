@@ -33,7 +33,8 @@
 @custom-variant reduce-effects (&:where(:root[data-reduce-effects] *));
 /* Reduce motion "Always" sets data-reduce-motion; a prefix, since a suffix would follow ::before.
    Put pseudo-elements inside @variant (`.x { @variant motion-reduce { &::before {} } }`): nesting
-   cannot match `&` to a pseudo-element parent. Tailwind drops not-motion-reduce: for this variant. */
+   cannot match `&` to a pseudo-element parent. Universal subjects too (`.x { @variant motion-reduce { & > * {} } }`):
+   in a list they compile to `[data-reduce-motion] :is(… *)`, which the restyle-scope check refuses. Tailwind drops not-motion-reduce: for this variant. */
 @custom-variant motion-reduce {
   @media (prefers-reduced-motion: reduce) {
     @slot;
@@ -3611,10 +3612,17 @@ html.native-shell .app-layout {
 .agent-working-spinner,
 .loading-spinner,
 .animate-spin,
-.animate-pulse,
-.worker-dock-dot-grid > * {
+.animate-pulse {
   @variant motion-reduce {
     animation: none;
+  }
+}
+
+.worker-dock-dot-grid {
+  @variant motion-reduce {
+    & > * {
+      animation: none;
+    }
   }
 }
 
@@ -4976,9 +4984,11 @@ details::details-content {
   }
 }
 
-.onboarding-launch-demo * {
+.onboarding-launch-demo {
   @variant motion-reduce {
-    animation: none !important;
+    & * {
+      animation: none !important;
+    }
   }
 }
 
