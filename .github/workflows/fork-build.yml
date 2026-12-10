@@ -364,7 +364,8 @@ jobs:
 
       # No signing: the config's signtoolOptions.sign hook replaces signtool and only relays the NSIS
       # uninstaller to SignPath when ORCA_WIN_UNINSTALLER_* is set; without it and without CSC_*/WIN_CSC_*
-      # nothing is signed. buildVersion/BUILD_NUMBER give the exe and installer a numeric X.Y.Z.N.
+      # nothing is signed. buildVersion/BUILD_NUMBER give the installer a numeric X.Y.Z.N; Orca.exe carries
+      # upstream's major.minor short version (#62559: config extraMetadata.shortVersion, same exe across patches).
       - name: Package the installer and zip
         if: runner.os == 'Windows'
         env:
@@ -437,8 +438,9 @@ jobs:
           $info = (Get-Item $exe).VersionInfo
           $info | Format-List FileVersion, ProductVersion, ProductName, FileDescription
           $numeric = '{0}.{1}.{2}.{3}' -f $info.FileMajorPart, $info.FileMinorPart, $info.FileBuildPart, $info.FilePrivatePart
-          foreach ($pair in @(@('FileVersion', $info.FileVersion), @('ProductVersion', $info.ProductVersion), @('numeric file version', $numeric))) {
-            if ($pair[1] -ne $env:WIN_FILE_VERSION) { throw "Orca.exe $($pair[0]) is $($pair[1]), expected $($env:WIN_FILE_VERSION)" }
+          $short = ($env:WIN_FILE_VERSION -split '\.')[0..1] -join '.'
+          foreach ($pair in @(@('FileVersion', $info.FileVersion, "$short.0"), @('ProductVersion', $info.ProductVersion, "$short.0.0"), @('numeric file version', $numeric, "$short.0.0"))) {
+            if ($pair[1] -ne $pair[2]) { throw "Orca.exe $($pair[0]) is $($pair[1]), expected $($pair[2])" }
           }
           $setupVersion = (Get-Item $setup).VersionInfo.ProductVersion
           if ($setupVersion -ne $env:VERSION) { throw "installer ProductVersion is $setupVersion, expected $($env:VERSION)" }
