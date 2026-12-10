@@ -191,7 +191,7 @@ jobs:
         if: matrix.os == 'windows-2022'
         with:
           arches: x64 arm64
-      - name: Build the Windows process-table and security addons
+      - name: Build the Windows process-table, security and registry addons
         if: matrix.os == 'windows-2022'
         shell: bash
         run: bash .github/fork-build/build-windows-orcad-addons.sh x64 arm64
@@ -223,6 +223,13 @@ jobs:
           path: .build/windows-security/*/windows-security.node
           if-no-files-found: error
           retention-days: 3
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: matrix.os == 'windows-2022'
+        with:
+          name: orcad-windows-registry
+          path: .build/windows-registry/*/windows-registry.node
+          if-no-files-found: error
+          retention-days: 3
 
   template:
     name: merge
@@ -250,6 +257,10 @@ jobs:
         with:
           name: orcad-windows-security
           path: .build/windows-security
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: orcad-windows-registry
+          path: .build/windows-registry
       - name: Merge the lanes and gate the full slot matrix
         run: |
           node config/scripts/orcad-distribution/prebuilds/merge-orcad-prebuilds.mjs "$RUNNER_TEMP"/orcad-prebuild-lanes/*
