@@ -35,18 +35,16 @@ export function useWorkspaceOptionsFilterBadge(): {
     return { listedRepoIds, hiddenRepoIds }
   }, [hasProjectSelection, repos])
   return useMemo(() => {
-    const { activeFilterCount, projectFilterCount, selectedRepoCount } =
-      summarizeActiveWorkspaceFilters(
-        sidebarWorkspaceRowFilters(filterState),
-        listedRepoIds,
-        (id) => hiddenRepoIds.has(id)
-      )
+    const { activeFilterCount, showClearProjectFilter } = summarizeActiveWorkspaceFilters(
+      sidebarWorkspaceRowFilters(filterState),
+      listedRepoIds,
+      (id) => hiddenRepoIds.has(id)
+    )
     const totalFilterCount = activeFilterCount + (projectGroupFilterActive ? 1 : 0)
     return {
       hasAnyFilter: totalFilterCount > 0,
       activeFilterCount: totalFilterCount,
-      showClearProjectFilter:
-        projectFilterCount > 0 && (listedRepoIds.length <= 1 || selectedRepoCount === 0)
+      showClearProjectFilter
     }
   }, [filterState, listedRepoIds, hiddenRepoIds, projectGroupFilterActive])
 }
