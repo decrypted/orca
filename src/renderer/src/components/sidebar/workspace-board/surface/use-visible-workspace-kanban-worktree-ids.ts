@@ -21,6 +21,7 @@ import {
 import { getWorktreeHostIdentity } from '../../../../../../shared/worktree/host-qualified-identity'
 import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
 import { indexHiddenProjects } from '../../../../../../shared/project/catalog/hidden-projects'
+import { selectProjectGroupFilter } from '../../worktree-list/controls/project-group-filter-selection'
 
 type UseVisibleWorkspaceKanbanWorktreeIdsParams = {
   repoMap: Map<string, Repo>
@@ -53,6 +54,7 @@ export function useVisibleWorkspaceKanbanWorktreeIds({
   const visibleWorkspaceHostIds = useAppStore((s) => s.visibleWorkspaceHostIds)
   const settings = useAppStore((s) => s.settings)
   const filterRepoIds = useAppStore((s) => s.filterRepoIds)
+  const projectGroupFilter = useAppStore(selectProjectGroupFilter)
   const tabsByWorktree = useAppStore((s) =>
     !showSleepingWorkspaces ? getVisibleWorktreeTerminalActivityTabs(s.tabsByWorktree) : null
   )
@@ -101,6 +103,7 @@ export function useVisibleWorkspaceKanbanWorktreeIds({
         alwaysShowDefaultBranchWorkspace,
         repoMap,
         hiddenProjects: indexHiddenProjects(repos, defaultHostId),
+        projectGroupFilter,
         workspaceHostScope,
         visibleWorkspaceHostIds,
         defaultHostId,
@@ -112,6 +115,7 @@ export function useVisibleWorkspaceKanbanWorktreeIds({
   }, [
     browserTabsByWorktree,
     filterRepoIds,
+    projectGroupFilter,
     hideDefaultBranchWorkspace,
     hideAutomationGeneratedWorkspaces,
     hideCliCreatedWorkspaces,
