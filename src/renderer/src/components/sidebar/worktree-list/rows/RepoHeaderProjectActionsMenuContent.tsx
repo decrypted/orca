@@ -35,6 +35,7 @@ import {
 } from '../../../../../../shared/worktree/visibility/external-worktree-visibility'
 import { setProjectHidden } from '../../hidden-projects/set-project-hidden'
 import { stopRepoHeaderMenuEvent } from './header-event-guards'
+import { ProjectScopeSleepMenuItem } from '../../workspace-actions/sleep/ProjectScopeSleepMenuItem'
 import type { RepoHeaderProjectActions } from './repo-header-project-actions'
 
 function getWorktreeVisibilityMenuLabel(
@@ -132,6 +133,10 @@ export function RepoHeaderProjectActionsMenuContent({
         </DropdownMenuItem>
       ) : null}
       <WslMoveProjectMenuItem repo={repo} />
+      <ProjectScopeSleepMenuItem
+        leadingSeparator
+        scope={{ kind: 'project', repos: hostRepos ? [...hostRepos.values()] : [repo] }}
+      />
       <DropdownMenuSeparator />
       <DropdownMenuItem
         onSelect={() =>
