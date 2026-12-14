@@ -1,5 +1,5 @@
 import React from 'react'
-import { useAppStore } from '@/store/index'
+import { appStoreActions } from '@/store/actions'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 
@@ -9,7 +9,7 @@ export function TurnOnPortDetectionButton({
   className?: string
 }): React.JSX.Element {
   const t = useTranslate()
-  const updateSettings = useAppStore((s) => s.updateSettings)
+  const updateSettings = appStoreActions.updateSettings
   return (
     <Button
       type="button"

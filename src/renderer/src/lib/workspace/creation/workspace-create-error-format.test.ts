@@ -4,6 +4,18 @@ import {
   getWorkspaceCreateErrorNotice
 } from './workspace-create-error-format'
 
+describe('formatWorkspaceCreateError', () => {
+  it("drops Electron's wrapper from a rejected worktrees:create error", () => {
+    const error = new Error(
+      `Error invoking remote method 'worktrees:create': Error: Branch "feat" was not found locally. Select its remote branch again, or turn off Reuse branch.`
+    )
+
+    expect(formatWorkspaceCreateError(error).message).toBe(
+      'Branch "feat" was not found locally. Select its remote branch again, or turn off Reuse branch.'
+    )
+  })
+})
+
 describe('getWorkspaceCreateErrorNotice', () => {
   it('keeps the next step for a repo without a base branch', () => {
     const error = new Error(

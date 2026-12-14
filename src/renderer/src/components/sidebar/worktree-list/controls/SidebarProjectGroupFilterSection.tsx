@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react'
 import { Folder, FolderOpen } from 'lucide-react'
 import { useAppStore } from '@/store'
+import { appStoreActions } from '@/store/actions'
 import {
   DropdownMenuCheckboxItem,
   DropdownMenuSeparator,
@@ -58,7 +59,7 @@ export function SidebarProjectGroupFilterSection({
   const rows = useProjectGroupRows()
   const filter = useAppStore(selectProjectGroupFilter)
   const hiddenIds = useAppStore((s) => s.hiddenProjectGroupIds)
-  const setHiddenIds = useAppStore((s) => s.setHiddenProjectGroupIds)
+  const setHiddenIds = appStoreActions.setHiddenProjectGroupIds
 
   if (rows.length === 0) {
     return null

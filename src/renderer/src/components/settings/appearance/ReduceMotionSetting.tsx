@@ -4,6 +4,7 @@ import type { SettingsSearchEntry } from '../search/settings-search'
 import { SearchableSetting } from '../section-layout/SearchableSetting'
 import { SettingsRow, SettingsSegmentedControl } from '../form-controls/SettingsFormControls'
 import { useTranslate } from '@/i18n/use-translate'
+import { getReduceMotionEntries } from './appearance-reduce-motion-search'
 
 export function ReduceMotionSetting({
   entry,
@@ -20,7 +21,7 @@ export function ReduceMotionSetting({
     <SearchableSetting
       title={title}
       description={entry?.description}
-      keywords={entry?.keywords ?? ['motion', 'animation']}
+      keywords={entry?.keywords ?? getReduceMotionEntries()[0]?.keywords}
     >
       <SettingsRow
         label={title}

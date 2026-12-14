@@ -9,7 +9,8 @@ export class PowerSaveBlockerHandle {
 
   constructor(
     private readonly blocker: PowerSaveBlocker,
-    private readonly logger: AgentAwakeLogger
+    private readonly logger: AgentAwakeLogger,
+    private readonly platform: NodeJS.Platform
   ) {}
 
   /** Whether a blocker is running once started and re-checked. */
@@ -20,7 +21,10 @@ export class PowerSaveBlockerHandle {
       }
     }
     try {
-      const id = this.blocker.start('prevent-display-sleep')
+      // Windows ignores display-only power requests when RDP is disconnected; prevent-app-suspension holds PowerRequestSystemRequired (#63214).
+      const blockerType =
+        this.platform === 'win32' ? 'prevent-app-suspension' : 'prevent-display-sleep'
+      const id = this.blocker.start(blockerType)
       this.blockerId = id
       return this.reconcile('post-start')
     } catch (err) {

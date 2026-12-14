@@ -9,6 +9,7 @@ import type {
   WorkspacePort,
   WorkspacePortPageProbeResult
 } from '../../../../../shared/workspace/ports/workspace-ports'
+import { appStoreActions } from '@/store/actions'
 import { isPortDetectionEnabled } from '../../../../../shared/workspace/ports/port-detection-settings'
 
 export type BrowserNewTabServer = {
@@ -82,7 +83,7 @@ export function useBrowserNewTabServers(
     () => [...getWorkspacePortsByWorktreeId(hostScan).values()].flat(),
     [hostScan]
   )
-  const replaceWorkspacePortScans = useAppStore((s) => s.replaceWorkspacePortScans)
+  const replaceWorkspacePortScans = appStoreActions.replaceWorkspacePortScans
   const portDetectionEnabled = useAppStore(
     (s) => s.settings !== null && isPortDetectionEnabled(s.settings)
   )

@@ -23,6 +23,7 @@ import type { BrowserClientHostedCookieImportPage } from '../assemble-chrome/pro
 import { resolveWorktreeDisplayName } from '@/lib/workspace/display/worktree-default-display-name'
 import { useWorktreeRuntimeTarget } from '@/runtime/rpc/targets/use-worktree-runtime-target'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import { appStoreActions } from '@/store/actions'
 import { isPortDetectionEnabled } from '../../../../../shared/workspace/ports/port-detection-settings'
 import { TurnOnPortDetectionButton } from '../../ports/TurnOnPortDetectionButton'
 
@@ -128,8 +129,8 @@ function BrowserNewTabPageLayout({
 }): React.JSX.Element {
   const t = useTranslate()
   const browserUrlHistory = useAppStore((s) => s.browserUrlHistory)
-  const removeBrowserHistoryEntry = useAppStore((s) => s.removeBrowserHistoryEntry)
-  const restoreBrowserHistory = useAppStore((s) => s.restoreBrowserHistory)
+  const removeBrowserHistoryEntry = appStoreActions.removeBrowserHistoryEntry
+  const restoreBrowserHistory = appStoreActions.restoreBrowserHistory
   const portDetectionEnabled = useAppStore((s) => isPortDetectionEnabled(s.settings))
   const suggested = useMemo(
     () =>

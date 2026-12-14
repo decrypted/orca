@@ -40,6 +40,7 @@ import {
   type ComputerAwakePause
 } from '../../../../shared/app-lifecycle/computer-awake-power-policy'
 import { STATUS_BAR_CONTEXT_MENU_EXEMPT_PROPS } from './composition/status-bar-context-menu-policy'
+import { appStoreActions } from '@/store/actions'
 import { getComputerAwakePowerControls, useComputerAwakeStatus } from './use-computer-awake-status'
 
 function activityLabel(
@@ -102,13 +103,13 @@ export function CaffeinateStatusSegment(): React.JSX.Element | null {
   const t = useTranslate()
   const blocked = useOrcaTeamFeatureBlocked(ORCA_CLOUD_TEAM_POLICY_FLAGS.keepAwake)
   const settings = useAppStore((state) => state.settings)
-  const updateSettings = useAppStore((state) => state.updateSettings)
+  const updateSettings = appStoreActions.updateSettings
   const selection = readComputerAwakeSelection(settings)
   const configuredMode = selection.mode
   const timer = selection.timer
   const powerPolicy = readComputerAwakePowerPolicy(settings)
-  const openSettingsTarget = useAppStore((state) => state.openSettingsTarget)
-  const openSettingsPage = useAppStore((state) => state.openSettingsPage)
+  const openSettingsTarget = appStoreActions.openSettingsTarget
+  const openSettingsPage = appStoreActions.openSettingsPage
   const serviceStatus = useComputerAwakeStatus()
   const powerControls = getComputerAwakePowerControls(serviceStatus)
 

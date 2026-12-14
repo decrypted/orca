@@ -53,7 +53,7 @@ export function AdvancedPane({ settings, updateSettings }: AdvancedPaneProps): R
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-10">
       <BackgroundActivitySettingsSection settings={settings} updateSettings={updateSettings} />
 
       <SettingsGroup

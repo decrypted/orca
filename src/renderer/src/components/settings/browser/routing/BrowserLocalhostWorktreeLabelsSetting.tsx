@@ -3,6 +3,7 @@ import { isPortDetectionEnabled } from '../../../../../../shared/workspace/ports
 import { useTranslate } from '@/i18n/use-translate'
 import { SearchableSetting } from '../../section-layout/SearchableSetting'
 import { SettingsSwitchRow } from '../../form-controls/SettingsFormControls'
+import { getBrowserPaneSettingKeywords } from '../browser-pane-search'
 
 type BrowserLocalhostWorktreeLabelsSettingProps = {
   settings: Pick<GlobalSettings, 'localhostWorktreeLabelsEnabled' | 'portDetectionEnabled'>
@@ -29,7 +30,7 @@ export function BrowserLocalhostWorktreeLabelsSetting({
     <SearchableSetting
       title={title}
       description={description}
-      keywords={['browser', 'localhost', 'ports', 'worktree', 'tabs', 'favicon', 'labels']}
+      keywords={getBrowserPaneSettingKeywords('localhostLabels')}
     >
       <SettingsSwitchRow
         label={title}

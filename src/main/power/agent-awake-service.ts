@@ -23,7 +23,7 @@ import type {
 } from '../../shared/app-lifecycle/computer-awake-power-policy'
 
 /** A pane working on a WSL host, stamped with this machine's receipt time, never the host's clock. */
-export type WslHostAwakeStatus = { paneKey: string; receivedAt: number }
+export type WslHostAwakeStatus = { paneKey: string; receivedAt: number; monitoring?: boolean }
 
 export class AgentAwakeService {
   private mode: ComputerAwakeMode = 'off'
@@ -49,7 +49,12 @@ export class AgentAwakeService {
 
   constructor(options: AgentAwakeServiceOptions = {}) {
     this.logger = options.logger ?? console
-    this.blocker = new PowerSaveBlockerHandle(options.blocker ?? powerSaveBlocker, this.logger)
+    this.platform = options.platform ?? process.platform
+    this.blocker = new PowerSaveBlockerHandle(
+      options.blocker ?? powerSaveBlocker,
+      this.logger,
+      this.platform
+    )
     this.now = options.now ?? Date.now
     this.onTimerExpired = options.onTimerExpired ?? null
     this.statusLease = new AgentAwakeStatusLease(this.now, () => this.refresh('stale-expiry'))
@@ -73,7 +78,6 @@ export class AgentAwakeService {
         now: this.now,
         onUnexpectedFailure: (reason) => this.refresh(reason)
       })
-    this.platform = options.platform ?? process.platform
     const resumeSource = options.powerMonitor === undefined ? powerMonitor : options.powerMonitor
     this.powerGate = new ComputerAwakePowerGate(
       options.powerSupplyReader ?? createPowerSupplyReader(this.platform),
@@ -157,7 +161,8 @@ export class AgentAwakeService {
         state: 'working',
         // Why clamp: a future stamp would overflow the expiry timer and re-arm it every millisecond.
         receivedAt: Math.min(status.receivedAt, now),
-        observedInCurrentRuntime: true
+        observedInCurrentRuntime: true,
+        ...(status.monitoring ? { monitoring: true } : {})
       })
     }
     if (keys.length > 0) {
@@ -194,6 +199,19 @@ export class AgentAwakeService {
    *  WSL-host agents are left out: they run git inside their distro, not on this machine's repos. */
   getWorkingAgentCount(): number {
     return this.statusLease.countEligible()
+  }
+
+  /** Recently active, non-monitoring local/WSL agents for repo maintenance (silent panes age out after 60m). */
+  getMaintenanceActiveWorktreeIds(): readonly (string | undefined)[] {
+    return [
+      ...this.statusLease.listActiveMaintenanceWorktreeIds(),
+      ...this.wslHostStatusLease.listActiveMaintenanceWorktreeIds()
+    ]
+  }
+
+  /** Count of recently active, non-monitoring local/WSL agents for repo maintenance. */
+  getMaintenanceWorkingAgentCount(): number {
+    return this.getMaintenanceActiveWorktreeIds().length
   }
 
   subscribe(listener: (status: ComputerAwakeStatus) => void): () => void {

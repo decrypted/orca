@@ -22,7 +22,10 @@ import {
 
 export function hydrateWorkspaceFilters(
   ui: PersistedUIState,
-  s: Pick<AppState, 'agentsVisibleHostIds' | 'agentsFilterRepoIds' | 'botsVisibleHostIds'>,
+  s: Pick<
+    AppState,
+    'agentsVisibleHostIds' | 'agentsFilterRepoIds' | 'botsVisibleHostIds' | 'hiddenProjectGroupIds'
+  >,
   validRepoIds: ReadonlySet<string>,
   {
     persistedFilterRepoIds,
@@ -50,6 +53,7 @@ export function hydrateWorkspaceFilters(
     hideCliCreatedWorkspaces: ui.hideCliCreatedWorkspaces === true,
     hideDetachedHeadWorkspaces: ui.hideDetachedHeadWorkspaces === true,
     hideWorkspacesFromOtherDevices: ui.hideWorkspacesFromOtherDevices === true,
+    hidePoppedOutWorkspaces: ui.hidePoppedOutWorkspaces === true,
     // Why !== false: profiles written before #8873 have no key, and they are
     // precisely the ones showing the bug, so absence must mean "exempt".
     alwaysShowDefaultBranchWorkspace: ui.alwaysShowDefaultBranchWorkspace !== false,
@@ -61,7 +65,10 @@ export function hydrateWorkspaceFilters(
         ? persistedFilterRepoIds
         : persistedFilterRepoIds.filter((repoId) => validRepoIds.has(repoId)),
     // Kept unpruned: a remote host's groups may not have loaded yet, and unlisted ids filter nothing.
-    hiddenProjectGroupIds: sanitizePersistedRepoIds(ui.hiddenProjectGroupIds),
+    hiddenProjectGroupIds: preserveStringArrayIdentity(
+      s.hiddenProjectGroupIds,
+      sanitizePersistedRepoIds(ui.hiddenProjectGroupIds)
+    ),
     agentsVisibleHostIds: preserveStringArrayIdentity(
       s.agentsVisibleHostIds,
       normalizeVisibleExecutionHostIds(ui.agentsVisibleHostIds)
