@@ -56,6 +56,16 @@ jobs:
       - uses: ./.github/actions/install-node-dependencies
         with:
           cache-pnpm-store: 'false'
+      # The glibc slots carry orca-terminal-host, a static musl build (upstream #65201).
+      - name: Install the Rust toolchain for the terminal host
+        run: |
+          set -euo pipefail
+          if ! command -v cargo >/dev/null 2>&1; then
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
+            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+            export PATH="$HOME/.cargo/bin:$PATH"
+          fi
+          rustup target add "$(uname -m)-unknown-linux-musl"
       - name: Build and smoke the slot under the pinned Node
         run: |
           pnpm build:orcad-prebuilds
