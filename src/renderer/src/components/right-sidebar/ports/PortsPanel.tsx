@@ -33,7 +33,7 @@ export default function PortsPanel({ isVisible }: { isVisible: boolean }): React
     [host, workspaceId]
   )
 
-  const portDetectionEnabled = useAppStore((state) => isPortDetectionEnabled(state.settings))
+  const portDetectionEnabled = useAppStoreKey('settings', isPortDetectionEnabled)
 
   // Direct SSH has no port detection; its panel only manages forwards.
   if (!portDetectionEnabled && host.kind !== 'direct-ssh') {
