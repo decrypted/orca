@@ -85,8 +85,9 @@ export function useBrowserNewTabServers(
     [hostScan]
   )
   const replaceWorkspacePortScans = appStoreActions.replaceWorkspacePortScans
-  const portDetectionEnabled = useAppStore(
-    (s) => s.settings !== null && isPortDetectionEnabled(s.settings)
+  const portDetectionEnabled = useAppStoreKey(
+    'settings',
+    (settings) => settings !== null && isPortDetectionEnabled(settings)
   )
   const [probes, setProbes] = useState<ReadonlyMap<string, WorkspacePortPageProbeResult | null>>(
     () => new Map()

@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react'
-import { useAppStore } from '@/store/index'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useRuntimeEnvironmentCapability } from '@/runtime/rpc/compatibility/use-runtime-environment-capability'
 import { NETWORK_PORT_FORWARD_RUNTIME_CAPABILITY } from '../../../../../shared/remote-runtime/protocol/workspace-ports-runtime-capabilities'
 import { PortDetectionOffNotice } from './port-detection-off-notice'
@@ -25,19 +25,19 @@ export function PortDetectionOffPanel({
           : null,
     [forwardEnvironmentId, sshForwardTargetId]
   )
-  const hasForwards = useAppStore(
-    (s) =>
-      owner !== null && (s.portForwardsByConnection[portForwardOwnerKey(owner)]?.length ?? 0) > 0
+  const hasForwards = useAppStoreKey(
+    'portForwardsByConnection',
+    (forwards) => owner !== null && (forwards[portForwardOwnerKey(owner)]?.length ?? 0) > 0
   )
   // Same rules as the detection-on panel: older servers and web clients can't add a server forward.
   const serverForwards = useRuntimeEnvironmentCapability(
     window.api.runtimeEnvironments.portForwards ? forwardEnvironmentId : null,
     NETWORK_PORT_FORWARD_RUNTIME_CAPABILITY
   )
-  const sshConnected = useAppStore(
-    (s) =>
-      sshForwardTargetId !== null &&
-      s.sshConnectionStates.get(sshForwardTargetId)?.status === 'connected'
+  const sshConnected = useAppStoreKey(
+    'sshConnectionStates',
+    (states) =>
+      sshForwardTargetId !== null && states.get(sshForwardTargetId)?.status === 'connected'
   )
   const canAdd = owner?.kind === 'ssh' ? sshConnected : serverForwards
   const showForwarded = owner !== null && (owner.kind === 'ssh' || serverForwards || hasForwards)
