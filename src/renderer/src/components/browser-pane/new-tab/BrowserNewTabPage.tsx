@@ -131,7 +131,7 @@ function BrowserNewTabPageLayout({
   const browserUrlHistory = useAppStoreKey('browserUrlHistory')
   const removeBrowserHistoryEntry = appStoreActions.removeBrowserHistoryEntry
   const restoreBrowserHistory = appStoreActions.restoreBrowserHistory
-  const portDetectionEnabled = useAppStore((s) => isPortDetectionEnabled(s.settings))
+  const portDetectionEnabled = useAppStoreKey('settings', isPortDetectionEnabled)
   const suggested = useMemo(
     () =>
       rankBrowserTopSites({
