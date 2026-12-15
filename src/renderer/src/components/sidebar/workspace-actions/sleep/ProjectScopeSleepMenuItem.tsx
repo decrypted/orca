@@ -1,5 +1,6 @@
 import type { JSX } from 'react'
 import { Moon } from 'lucide-react'
+import { useAppStoreFields } from '@/store/use-app-store-keys'
 import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
 import { useAppStore } from '@/store'
 import { useTranslate } from '@/i18n/use-translate'
@@ -20,7 +21,21 @@ export function ProjectScopeSleepMenuItem({
   leadingSeparator?: boolean
 }): JSX.Element | null {
   const t = useTranslate()
-  const sleepableCount = useAppStore(
+  // Every field the sleep target collection reads.
+  const sleepableCount = useAppStoreFields(
+    [
+      'repos',
+      'worktreesByRepo',
+      'projectGroups',
+      'folderWorkspaces',
+      'tabsByWorktree',
+      'ptyIdsByTabId',
+      'browserTabsByWorktree',
+      'unifiedTabsByWorktree',
+      'agentStatusByPaneKey',
+      'structuredChatSleptAtByPaneKey',
+      'deleteStateByWorktreeId'
+    ],
     (state) => collectProjectScopeSleepableWorktrees(state, scope).length
   )
   if (sleepableCount === 0) {
