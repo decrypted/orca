@@ -1,7 +1,7 @@
 import type React from 'react'
 import type { GlobalSettings } from '../../../../../../shared/settings/global-settings-types'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { isPortDetectionEnabled } from '../../../../../../shared/workspace/ports/port-detection-settings'
-import { useAppStore } from '../../../../store/index'
 import { matchesSettingsSearch } from '../../search/settings-search'
 import { SearchableSetting } from '../../section-layout/SearchableSetting'
 import { SettingsGroup } from '../../section-layout/SettingsGroup'
@@ -19,7 +19,7 @@ export function BackgroundActivitySettingsSection({
   settings: GlobalSettings
   updateSettings: (updates: Partial<GlobalSettings>) => void
 }): React.JSX.Element | null {
-  const query = useAppStore((state) => state.settingsSearchQuery)
+  const query = useAppStoreKey('settingsSearchQuery')
   if (!matchesSettingsSearch(query, getBackgroundActivitySearchEntries())) {
     return null
   }
