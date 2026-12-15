@@ -47,7 +47,7 @@ export function StatusBarVisibilityMenu({
     useAppStoreKey('settings', (settings) => shouldShowPluginsStatusSegment(settings)) &&
     !isPairedWebClientWindow()
   const pluginsShortcut = useShortcutKeyComboDetails('view.plugins')
-  const portDetectionEnabled = useAppStore((s) => isPortDetectionEnabled(s.settings))
+  const portDetectionEnabled = useAppStoreKey('settings', isPortDetectionEnabled)
 
   return (
     <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen} modal={false}>
