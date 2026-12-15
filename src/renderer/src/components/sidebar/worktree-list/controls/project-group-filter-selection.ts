@@ -6,7 +6,9 @@ import {
 } from '../../../../../../shared/project/groups/project-group-filter'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 
-type ProjectGroupFilterInputs = Pick<AppState, 'projectGroups' | 'hiddenProjectGroupIds'>
+export const PROJECT_GROUP_FILTER_FIELDS = ['projectGroups', 'hiddenProjectGroupIds'] as const
+
+type ProjectGroupFilterInputs = Pick<AppState, (typeof PROJECT_GROUP_FILTER_FIELDS)[number]>
 
 let lastProjectGroups: AppState['projectGroups'] | null = null
 let lastHiddenIds: AppState['hiddenProjectGroupIds'] | null = null

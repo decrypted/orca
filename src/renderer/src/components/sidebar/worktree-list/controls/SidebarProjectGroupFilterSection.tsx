@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react'
 import { Folder, FolderOpen } from 'lucide-react'
-import { useAppStore } from '@/store'
+import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import { appStoreActions } from '@/store/actions'
 import {
   DropdownMenuCheckboxItem,
@@ -16,7 +16,10 @@ import {
   UNGROUPED_PROJECT_GROUP_FILTER_ID
 } from '../../../../../../shared/project/groups/project-group-filter'
 import { walkProjectGroupTree } from '../../../../../../shared/sidebar-list/sections/project-group-tree'
-import { selectProjectGroupFilter } from './project-group-filter-selection'
+import {
+  PROJECT_GROUP_FILTER_FIELDS,
+  selectProjectGroupFilter
+} from './project-group-filter-selection'
 
 type GroupRow = { group: ProjectGroup; depth: number }
 
@@ -26,8 +29,8 @@ const DEPTH_INDENT_PX = 12
 
 /** The groups in sidebar order and nesting, so the picker reads like the list it filters. */
 function useProjectGroupRows(): GroupRow[] {
-  const projectGroups = useAppStore((s) => s.projectGroups)
-  const projectOrderBy = useAppStore((s) => s.projectOrderBy)
+  const projectGroups = useAppStoreKey('projectGroups')
+  const projectOrderBy = useAppStoreKey('projectOrderBy')
   return useMemo(() => {
     const rows: GroupRow[] = []
     walkProjectGroupTree(
@@ -57,8 +60,8 @@ export function SidebarProjectGroupFilterSection({
 }): React.JSX.Element | null {
   const t = useTranslate()
   const rows = useProjectGroupRows()
-  const filter = useAppStore(selectProjectGroupFilter)
-  const hiddenIds = useAppStore((s) => s.hiddenProjectGroupIds)
+  const filter = useAppStoreFields(PROJECT_GROUP_FILTER_FIELDS, selectProjectGroupFilter)
+  const hiddenIds = useAppStoreKey('hiddenProjectGroupIds')
   const setHiddenIds = appStoreActions.setHiddenProjectGroupIds
 
   if (rows.length === 0) {

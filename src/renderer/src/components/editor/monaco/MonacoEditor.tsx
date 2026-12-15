@@ -4,8 +4,8 @@ import type { editor, IRange } from 'monaco-editor'
 import type { MarkdownDocument } from '../../../../../shared/file-listing/file-document'
 import { firstOpenFileById } from '@/store/slices/editor/tabs/workspace-editor-files'
 import { useAppStore } from '@/store/index'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import '@/lib/editor/monaco/monaco-setup'
-import { monacoTypographyOptions } from '@/lib/editor/appearance/editor-typography'
 import { useEditorTypography } from '@/lib/editor/appearance/use-editor-typography'
 import { useContextualCopySetup } from '../contextual-copy/useContextualCopySetup'
 import { MonacoGutterContextMenu } from './MonacoGutterContextMenu'
@@ -40,7 +40,7 @@ import {
 } from '@/lib/monaco-languages/plugin-syntax-editor-options'
 import { useMonacoTheme } from '@/lib/editor/appearance/use-monaco-theme'
 import { registerNavigationModelContext } from '@/lib/editor/navigation/monaco-code-navigation'
-import { usePrefersReducedMotion } from '@/hooks/theme/usePrefersReducedMotion'
+import { useMonacoDisplayOptions } from './use-monaco-display-options'
 import { useEditorModelRekeyCarry } from '../model-lifetime/identity/editor-model-rekey-carry'
 import { useUnownedEditorModelDisposal } from '../model-lifetime/retention/use-unowned-editor-model-disposal'
 import { useNewModelLineEnding } from '../model-lifetime/buffer-text/editor-new-model-line-ending'
@@ -120,17 +120,16 @@ export default function MonacoEditor({
     readOnly && liveTail ? 'read-only-live-tail' : 'undoable'
   const contentSyncModeRef = useRef<MonacoContentSyncMode>(contentSyncMode)
 
-  const editorWordWrap = useAppStore((s) => s.settings?.editorWordWrap)
-  const minimapEnabled = useAppStore((s) => resolveFileEditorMinimapEnabled(s.settings))
-  const inlineBlameEnabled = useAppStore((s) => s.settings?.editorInlineBlame === true)
-  const selectionClipboard = useAppStore(
-    (s) => s.settings?.primarySelectionMiddleClickPaste ?? isLinuxUserAgent()
+  const editorWordWrap = useAppStoreKey('settings', (s) => s?.editorWordWrap)
+  const minimapEnabled = useAppStoreKey('settings', resolveFileEditorMinimapEnabled)
+  const inlineBlameEnabled = useAppStoreKey('settings', (s) => s?.editorInlineBlame === true)
+  const selectionClipboard = useAppStoreKey(
+    'settings',
+    (settings) => settings?.primarySelectionMiddleClickPaste ?? isLinuxUserAgent()
   )
-  const setPendingEditorReveal = appStoreActions.setPendingEditorReveal
-  const setEditorCursorLine = appStoreActions.setEditorCursorLine
+  const { setPendingEditorReveal, setEditorCursorLine } = appStoreActions
   const typography = useEditorTypography()
-  const reduceMotion = usePrefersReducedMotion()
-  const typographyOptions = useMemo(() => monacoTypographyOptions(typography), [typography])
+  const typographyOptions = useMonacoDisplayOptions(typography)
   // Mirrors Monaco's automatic spacing closely enough to size before mount.
   const autoHeightLineHeight = typography.lineHeight || Math.ceil(typography.fontSize * 1.45)
   const unownedModelOwnerKey = useMemo(
@@ -352,7 +351,6 @@ export default function MonacoEditor({
             handleMouseWheel: autoHeightUsesInternalScroll
           }
         : undefined,
-      smoothScrolling: !reduceMotion,
       cursorSmoothCaretAnimation: 'off' as const,
       padding: autoHeight ? { top: 0 } : MONACO_TOP_PADDING,
       find: monacoFindOptions,
@@ -366,7 +364,6 @@ export default function MonacoEditor({
       language,
       minimapEnabled,
       readOnly,
-      reduceMotion,
       selectionClipboard,
       typographyOptions
     ]

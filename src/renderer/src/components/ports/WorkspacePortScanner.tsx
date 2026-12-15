@@ -2,6 +2,8 @@ import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-reco
 import { translate } from '@/i18n/i18n'
 import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { useAppStore } from '@/store/index'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { useRuntimeStatusByEnvironmentId } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 import { getCachedHasAnyWorktrees } from '@/store/slices/worktrees/listing/worktree-catalog-index'
 import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import {
@@ -61,12 +63,14 @@ export function WorkspacePortScanner({
 }: {
   enabled?: boolean
 }): null {
-  const settings = useAppStore((s) => s.settings)
+  const settings = useAppStoreKey('settings')
   const detectionEnabled = settings !== null && isPortDetectionEnabled(settings)
   const enabled = sessionReady && detectionEnabled
-  const repos = useAppStore((s) => s.repos)
-  const retiredEnvironmentIds = useAppStore((s) =>
-    retiredEnvironmentIdsKey(s.runtimeStatusByEnvironmentId)
+  const repos = useAppStoreKey('repos')
+  const hostStatuses = useRuntimeStatusByEnvironmentId()
+  const retiredEnvironmentIds = useMemo(
+    () => retiredEnvironmentIdsKey(hostStatuses),
+    [hostStatuses]
   )
   const hasWorktrees = useAppStore((state) =>
     getCachedHasAnyWorktrees(selectWorktreesByRepo(state))

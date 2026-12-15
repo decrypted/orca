@@ -5,10 +5,14 @@ import {
   isSingleWorkspaceWindow
 } from '@/lib/workspace/ownership/window-ownership-client'
 import { useAppStore } from '@/store'
+import { useAppStoreFields } from '@/store/use-app-store-keys'
 import { summarizeActiveWorkspaceFilters } from '../../../../../../shared/workspace-view/workspace-row-filters'
 import { isRepoHidden } from '../../../../../../shared/project/catalog/hidden-projects'
 import { selectSidebarFilterState, sidebarWorkspaceRowFilters } from './sidebar-filter-actions'
-import { selectProjectGroupFilter } from './project-group-filter-selection'
+import {
+  PROJECT_GROUP_FILTER_FIELDS,
+  selectProjectGroupFilter
+} from './project-group-filter-selection'
 
 export function useWorkspaceOptionsFilterBadge(): {
   hasAnyFilter: boolean
@@ -18,8 +22,11 @@ export function useWorkspaceOptionsFilterBadge(): {
   const projectScoped = isProjectWindow() || isSingleWorkspaceWindow()
   const canHide = canHidePoppedOut()
   const filterState = useAppStore(selectSidebarFilterState)
-  const repos = useAppStore((s) => (!projectScoped && s.filterRepoIds.length > 0 ? s.repos : null))
-  const projectGroupFilterActive = useAppStore(
+  const repos = useAppStoreFields(['filterRepoIds', 'repos'], (s) =>
+    !projectScoped && s.filterRepoIds.length > 0 ? s.repos : null
+  )
+  const projectGroupFilterActive = useAppStoreFields(
+    PROJECT_GROUP_FILTER_FIELDS,
     (s) => !projectScoped && selectProjectGroupFilter(s).active
   )
   const { listedRepoIds, hiddenRepoIds } = useMemo(() => {

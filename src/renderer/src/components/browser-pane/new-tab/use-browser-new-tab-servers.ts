@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useAppStore } from '@/store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { getWorkspacePortsByWorktreeId } from '@/lib/workspace-ports/workspace-port-groups'
 import { workspacePortScanKeyForTarget } from '@/lib/workspace-ports/workspace-port-actions'
 import { refreshWorkspacePortScanForTarget } from '@/lib/workspace-ports/workspace-port-scan-refresh'
@@ -76,16 +77,17 @@ export function useBrowserNewTabServers(
   worktreeId: string,
   runtimeTarget: RuntimeClientTarget | null
 ): BrowserNewTabServers {
-  const hostScan = useAppStore((s) =>
-    runtimeTarget ? s.workspacePortScansByKey[workspacePortScanKeyForTarget(runtimeTarget)] : null
+  const hostScan = useAppStoreKey('workspacePortScansByKey', (workspacePortScansByKey) =>
+    runtimeTarget ? workspacePortScansByKey[workspacePortScanKeyForTarget(runtimeTarget)] : null
   )
   const ports = useMemo(
     () => [...getWorkspacePortsByWorktreeId(hostScan).values()].flat(),
     [hostScan]
   )
   const replaceWorkspacePortScans = appStoreActions.replaceWorkspacePortScans
-  const portDetectionEnabled = useAppStore(
-    (s) => s.settings !== null && isPortDetectionEnabled(s.settings)
+  const portDetectionEnabled = useAppStoreKey(
+    'settings',
+    (settings) => settings !== null && isPortDetectionEnabled(settings)
   )
   const [probes, setProbes] = useState<ReadonlyMap<string, WorkspacePortPageProbeResult | null>>(
     () => new Map()
