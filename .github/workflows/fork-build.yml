@@ -309,6 +309,10 @@ jobs:
           }
           cargo --version
 
+      - name: Fall back from an unreachable Ubuntu mirror (not committed)
+        if: runner.os == 'Linux'
+        run: bash .github/fork-build/use-reachable-ubuntu-mirror.sh
+
       - name: Build app
         run: pnpm run build:release
 
