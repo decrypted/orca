@@ -14,7 +14,7 @@ import { useShortcutKeyComboDetails } from '@/lib/keyboard/useShortcutLabel'
 import { togglePluginsSettings } from '@/components/settings/navigation/open-plugins-settings'
 import { isAppRailOn } from '@/components/app-rail/app-rail-layout'
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
-import { useAppStoreFields } from '@/store/use-app-store-keys'
+import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import { ClaudeIcon, MiniMaxIcon, OpenAIIcon, OpenCodeGoIcon } from '../accounts/provider-icons'
 import { useTranslate } from '@/i18n/use-translate'
@@ -46,7 +46,7 @@ export function StatusBarVisibilityMenu({
   const showPlugins =
     !useAppStoreFields(['settings', 'appRailIntroStage'], isAppRailOn) && !isPairedWebClientWindow()
   const pluginsShortcut = useShortcutKeyComboDetails('view.plugins')
-  const portDetectionEnabled = useAppStore((s) => isPortDetectionEnabled(s.settings))
+  const portDetectionEnabled = useAppStoreKey('settings', isPortDetectionEnabled)
 
   return (
     <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen} modal={false}>
