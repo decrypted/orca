@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { PluginMarketplaceHostListing } from '../../../../../preload/api/plugins/plugin-host-api'
 import { useNow } from '@/lib/window-activity/use-now'
+import { motionSafeScrollBehavior } from '@/hooks/theme/usePrefersReducedMotion'
 import { useIntlLocale, type Translate } from '@/i18n/use-translate'
 import { usePluginInstallCountsStore } from '@/store/plugins/installation/plugin-install-counts'
 import type { PluginListEntry } from '../list/plugin-list-entries'
@@ -32,7 +33,10 @@ function scrollToTopOfScroller(element: HTMLElement): void {
   }
   const offset = element.getBoundingClientRect().top - scroller.getBoundingClientRect().top
   const toolbarHeight = Number.parseFloat(scroller.style.scrollPaddingTop) || 0
-  scroller.scrollTo({ top: scroller.scrollTop + offset - toolbarHeight - 8, behavior: 'smooth' })
+  scroller.scrollTo({
+    top: scroller.scrollTop + offset - toolbarHeight - 8,
+    behavior: motionSafeScrollBehavior()
+  })
 }
 
 /** All plugins' rows, order, title and the storefront's "See all" jumps into it. */
