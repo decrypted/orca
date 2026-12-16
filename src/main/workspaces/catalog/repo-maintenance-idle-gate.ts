@@ -1,4 +1,3 @@
-import { powerMonitor } from 'electron'
 import { normalizeRuntimePathForComparison } from '../../../shared/file-access/cross-platform-path'
 import { parseWslUncPath } from '../../../shared/file-access/wsl-paths'
 import { splitWorktreeIdForFilesystem } from '../../../shared/worktree/id'
@@ -14,10 +13,11 @@ import {
 import { hasWorktreeRemovalsInFlight } from '../../ipc/worktrees/worktree-ipc-context'
 import { hasPendingWorktreeCreatePreparations } from '../creation/preparation/worktree-create-preparation'
 import { hasPendingWorktreeRemovals } from '../removal/worktree-removal-table'
-import { isOnBatteryPower } from '../../power/power-supply-reader'
 
 // pack-refs shares a ref lock with worktree deletion; defer while user work is active.
 export type RepoMaintenanceIdleInputs = {
+  isOnBatteryPower?: () => boolean
+  subscribeBattery?: (listener: () => void) => () => void
   isQuitting: () => boolean
   getWorkingAgentCount: () => number
   /** Active non-monitoring local/WSL agent worktree IDs (undefined means unscoped -> blocks all local repos). */
@@ -112,6 +112,14 @@ function peekOrWarmCanonicalRepoKey(repoPath: string): string | undefined {
 export function installRepoMaintenanceIdleGate(
   inputs: RepoMaintenanceIdleInputs
 ): () => Promise<void> {
+  const isOnBatteryPower = (): boolean => {
+    try {
+      return inputs.isOnBatteryPower?.() ?? false
+    } catch {
+      // An unavailable power API is not evidence of battery use.
+      return false
+    }
+  }
   // Allow multi-pack-index writes and severe geometric repacks while agents work (still gated on quit, battery, and worktree mutations).
   const isPackIndexBusy = (): boolean =>
     inputs.isQuitting() ||
@@ -141,9 +149,9 @@ export function installRepoMaintenanceIdleGate(
   const onBattery = (): void => {
     postponeRepoRefMaintenance()
   }
-  powerMonitor.on('on-battery', onBattery)
+  const unsubscribe = inputs.subscribeBattery?.(onBattery)
   return () => {
-    powerMonitor.off('on-battery', onBattery)
+    unsubscribe?.()
     // Stop armed timers before removing the activity probe.
     const stopped = disposeLocalRepoRefMaintenance()
     setRepoMaintenanceActivityProbe(null)

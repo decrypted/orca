@@ -4,6 +4,7 @@ import type { WorkspaceChatHistorySettings } from './workspace-chat-history-sett
 import type { ProjectGroupingClientSettings } from '../project/grouping/project-grouping-settings'
 import type { AntigravityChatAuthSettings } from '../agent-accounts/antigravity/antigravity-chat-auth-config'
 import type { EmulatorOpeningSettings } from '../emulator/emulator-opening-preferences'
+import type { EmulatorClipboardSettings } from '../emulator/emulator-clipboard-settings'
 import type { ComputerAwakePowerSettings } from '../app-lifecycle/computer-awake-mode'
 import type { BrowserExtensionGlobalSettings } from '../browser/extensions/browser-extension-settings'
 import type { ClaudeAgentViewSettings } from '../agent-hook-listener/providers/claude/view/claude-agent-view'
@@ -86,6 +87,7 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
   WorkspaceChatHistorySettings &
   ProjectGroupingClientSettings &
   EmulatorOpeningSettings &
+  EmulatorClipboardSettings &
   ComputerAwakePowerSettings &
   SshRemoteControlSettings &
   ClaudeAgentViewSettings &

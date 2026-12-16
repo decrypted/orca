@@ -56,26 +56,26 @@ export function getAgentAwakeDescription(
   if (userAgent.includes('Windows')) {
     return t(
       AGENT_AWAKE_DESCRIPTION_WINDOWS_KEY,
-      "Choose On, Agent, or Off. Agent mode stays awake while agents are working; lid-close behavior follows this device's power settings."
+      'Agent mode prevents sleep while agents work. Power settings control what happens when you close the lid.'
     )
   }
   // macOS caffeinate can't hold a closed lid awake; Linux blocks logind's lid switch only on request.
   if (userAgent.includes('Mac')) {
     return t(
       AGENT_AWAKE_DESCRIPTION_MAC_KEY,
-      'Choose On, Agent, or Off. Agent mode prevents idle sleep while agents work, so long runs finish with the lid open. Closing the lid still puts this Mac to sleep.'
+      'Agent mode prevents idle sleep while agents work. Keep the lid open.'
     )
   }
 
   if (lidCloseSleeps) {
     return t(
       'auto.components.settings.agent-awake-copy.modeDescriptionLidSleeps',
-      'Choose On, Agent, or Off. Agent mode stays awake while agents are working. Closing the lid still puts this device to sleep, unless logind is set to honor sleep locks (LidSwitchIgnoreInhibited=no).'
+      'Agent mode prevents sleep while agents work. Closing the lid still puts this device to sleep, unless logind is set to honor sleep locks (LidSwitchIgnoreInhibited=no).'
     )
   }
   return t(
     AGENT_AWAKE_DESCRIPTION_DEFAULT_KEY,
-    'Choose On, Agent, or Off. Agent mode stays awake while agents are working. Orca also asks this device to stay awake when the lid is closed, subject to its power policy.'
+    'Agent mode prevents sleep while agents work, even with the lid closed if power settings allow.'
   )
 }
 
@@ -92,12 +92,12 @@ export function getAgentAwakeLidNote(
   if (userAgent.includes('Mac')) {
     return t(
       'auto.components.settings.agent-awake-copy.lidNoteMac',
-      'Prevents idle sleep with the lid open; closing the lid still puts this Mac to sleep.'
+      'Closing the lid still puts this Mac to sleep.'
     )
   }
   return t(
     'auto.components.settings.agent-awake-copy.lidNoteDefault',
-    'Orca also asks this device to stay awake when the lid is closed, subject to its power policy.'
+    'Orca requests that this device stay awake with the lid closed if power settings allow.'
   )
 }
 
