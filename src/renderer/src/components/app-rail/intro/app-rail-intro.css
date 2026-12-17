@@ -98,3 +98,17 @@
     opacity: 1;
   }
 }
+
+/* The Reduce motion setting; this file is imported outside main.css, which owns motion-reduce. */
+:where(:root[data-reduce-motion]) {
+  .orca-app-rail-intro-rail,
+  .orca-app-rail-intro-row,
+  .orca-app-rail-intro-dot::after,
+  .orca-app-rail-intro-bar {
+    animation: none;
+  }
+
+  .orca-app-rail-intro-row {
+    opacity: 1;
+  }
+}
