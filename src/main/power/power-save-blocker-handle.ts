@@ -1,4 +1,5 @@
 import type { AgentAwakeLogger, PowerSaveBlocker } from './agent-awake-service-options'
+import { windowsFallbackBlockerType } from './windows-power-request'
 
 /** What a failed start or stop logs next to the error, so a warning names the awake decision behind it. */
 export type BlockerLogContext = { mode: string; runningStatusCount: number }
@@ -21,9 +22,9 @@ export class PowerSaveBlockerHandle {
       }
     }
     try {
-      // Windows ignores display-only power requests when RDP is disconnected; prevent-app-suspension holds PowerRequestSystemRequired (#63214).
+      // Fallback when no native hold took; Windows chooses per sleep model, macOS/Linux keep display sleep (#63214, #68750).
       const blockerType =
-        this.platform === 'win32' ? 'prevent-app-suspension' : 'prevent-display-sleep'
+        this.platform === 'win32' ? windowsFallbackBlockerType() : 'prevent-display-sleep'
       const id = this.blocker.start(blockerType)
       this.blockerId = id
       return this.reconcile('post-start')

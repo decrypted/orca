@@ -7,6 +7,7 @@ import {
 } from '../../shared/app-lifecycle/computer-awake-mode'
 import { LinuxLidSleepAssertion } from './linux-lid-sleep-assertion'
 import { MacosSystemSleepAssertion } from './macos-system-sleep-assertion'
+import { WindowsPowerRequestAssertion } from './windows-power-request'
 import { AgentAwakeStatusLease, type AgentAwakeStatus } from './agent-awake-status-lease'
 import { ComputerAwakeTimerLease } from './computer-awake-timer-lease'
 import { ComputerAwakePowerGate } from './computer-awake-power-gate'
@@ -37,6 +38,7 @@ export class AgentAwakeService {
   private readonly linuxAssertion: PlatformAwakeAssertion
   private readonly logger: AgentAwakeLogger
   private readonly macosAssertion: PlatformAwakeAssertion
+  private readonly windowsAssertion: PlatformAwakeAssertion
   private readonly platform: NodeJS.Platform
   private readonly now: () => number
   private readonly statusLease: AgentAwakeStatusLease
@@ -62,6 +64,7 @@ export class AgentAwakeService {
       this.refresh('stale-expiry')
     )
     this.timerLease = new ComputerAwakeTimerLease(this.now, () => this.refresh('timer-expiry'))
+    const onUnexpectedFailure = (reason: string): void => this.refresh(reason)
     // Preventing Windows lid sleep requires changing the user’s global power plan.
     this.linuxAssertion =
       options.linuxAssertion ??
@@ -69,15 +72,18 @@ export class AgentAwakeService {
         blocksLidSwitch: () => !this.powerGate.getPolicy().lidCloseSleeps,
         logger: this.logger,
         now: this.now,
-        onUnexpectedFailure: (reason) => this.refresh(reason)
+        onUnexpectedFailure
       })
     this.macosAssertion =
       options.macosAssertion ??
       new MacosSystemSleepAssertion({
         logger: this.logger,
         now: this.now,
-        onUnexpectedFailure: (reason) => this.refresh(reason)
+        onUnexpectedFailure
       })
+    this.windowsAssertion =
+      options.windowsAssertion ??
+      new WindowsPowerRequestAssertion({ logger: this.logger, onUnexpectedFailure })
     const resumeSource = options.powerMonitor === undefined ? powerMonitor : options.powerMonitor
     this.powerGate = new ComputerAwakePowerGate(
       options.powerSupplyReader ?? createPowerSupplyReader(this.platform),
@@ -226,6 +232,7 @@ export class AgentAwakeService {
     this.wslHostStatusLease.dispose()
     this.unsubscribeResume?.()
     this.blocker.stop('dispose', this.blockerLogContext(0))
+    this.windowsAssertion.dispose()
     this.macosAssertion.dispose()
     this.linuxAssertion.dispose()
   }
@@ -258,19 +265,25 @@ export class AgentAwakeService {
     if (shouldBlock) {
       // First: a failing Linux assertion re-enters refresh, and this call's result must publish last.
       this.runAssertion('start Linux lid sleep assertion', () => this.linuxAssertion.start(reason))
-      const macosAssertionActive = this.runAssertion('start macOS system sleep assertion', () =>
+      const macosHeld = this.runAssertion('start macOS system sleep assertion', () =>
         this.macosAssertion.start(reason)
       )
-      if (this.platform !== 'darwin' || !macosAssertionActive) {
-        held = this.blocker.start(reason, this.blockerLogContext(runningStatusCount))
-      } else {
-        this.blocker.stop('macos-assertion-active', this.blockerLogContext(runningStatusCount))
+      const windowsHeld = this.runAssertion('start Windows power sleep assertion', () =>
+        this.windowsAssertion.start(reason)
+      )
+      if ((this.platform === 'darwin' && macosHeld) || (this.platform === 'win32' && windowsHeld)) {
+        this.blocker.stop('native-assertion-active', this.blockerLogContext(runningStatusCount))
         held = true
+      } else {
+        held = this.blocker.start(reason, this.blockerLogContext(runningStatusCount))
       }
     } else {
       this.blocker.stop(
         paused ? `paused-${paused}` : reason,
         this.blockerLogContext(runningStatusCount)
+      )
+      this.runAssertion('stop Windows power sleep assertion', () =>
+        this.windowsAssertion.stop(reason)
       )
       this.runAssertion('stop macOS system sleep assertion', () => this.macosAssertion.stop(reason))
       this.runAssertion('stop Linux lid sleep assertion', () => this.linuxAssertion.stop(reason))

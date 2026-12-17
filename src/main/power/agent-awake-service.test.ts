@@ -47,6 +47,7 @@ function createService(
     powerSupplyReader: reader,
     linuxAssertion: createAssertion(),
     macosAssertion: createAssertion(),
+    windowsAssertion: createAssertion(),
     logger: { debug: vi.fn(), warn: vi.fn() },
     now: () => clock.now,
     onTimerExpired,
@@ -229,7 +230,11 @@ describe('readLinuxPowerSupply', () => {
 })
 
 describe('AgentAwakeService blocker state', () => {
-  function createBlockerService(start: () => number, isStarted: () => boolean = () => true) {
+  function createBlockerService(
+    start: (type: 'prevent-app-suspension' | 'prevent-display-sleep') => number,
+    isStarted: () => boolean = () => true,
+    platform: NodeJS.Platform = 'win32'
+  ) {
     const stop = vi.fn()
     const published = vi.fn()
     const service = new AgentAwakeService({
@@ -241,8 +246,9 @@ describe('AgentAwakeService blocker state', () => {
       },
       linuxAssertion: { start: vi.fn(() => false), stop: vi.fn(), dispose: vi.fn() },
       macosAssertion: { start: vi.fn(() => false), stop: vi.fn(), dispose: vi.fn() },
+      windowsAssertion: { start: vi.fn(() => false), stop: vi.fn(), dispose: vi.fn() },
       logger: { debug: vi.fn(), warn: vi.fn() },
-      platform: 'win32',
+      platform,
       powerMonitor: null
     })
     service.subscribe(published)
@@ -290,7 +296,6 @@ describe('AgentAwakeService blocker state', () => {
       service.observeStatusFreshness(working)
     }
     expect(start).toHaveBeenCalledTimes(1)
-    expect(start).toHaveBeenCalledWith('prevent-app-suspension')
     service.dispose()
   })
 
@@ -434,5 +439,19 @@ describe('AgentAwakeService blocker state', () => {
     expect(service.getMaintenanceActiveWorktreeIds()).toEqual([])
     expect(service.getStatus()).toMatchObject({ mode: 'auto', active: true })
     service.dispose()
+  })
+
+  it('uses prevent-app-suspension fallback on Windows when native power requests are unavailable while keeping prevent-display-sleep on macOS and Linux', () => {
+    for (const [platform, expected] of [
+      ['win32', 'prevent-app-suspension'],
+      ['darwin', 'prevent-display-sleep'],
+      ['linux', 'prevent-display-sleep']
+    ] as const) {
+      const start = vi.fn(() => 7)
+      const { service } = createBlockerService(start, () => true, platform)
+      service.setMode('on')
+      expect(start).toHaveBeenCalledWith(expected)
+      service.dispose()
+    }
   })
 })

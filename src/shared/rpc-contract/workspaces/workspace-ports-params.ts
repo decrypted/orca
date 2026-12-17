@@ -9,7 +9,8 @@ import {
 
 export const WorkspacePortScanParams = lazyZodSchema(() =>
   z.object({
-    repoId: OptionalString
+    repoId: OptionalString,
+    background: z.boolean().optional()
   })
 )
 

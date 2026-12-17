@@ -32,4 +32,5 @@ export type AgentAwakeServiceOptions = {
   platform?: NodeJS.Platform
   powerMonitor?: PowerMonitorEventSource | null
   powerSupplyReader?: PowerSupplyReader
+  windowsAssertion?: PlatformAwakeAssertion
 }
