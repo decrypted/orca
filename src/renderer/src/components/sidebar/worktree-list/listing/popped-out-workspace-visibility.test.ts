@@ -4,6 +4,7 @@ import {
   type ExecutionHostId
 } from '../../../../../../shared/execution-host/execution-host'
 import { NO_HIDDEN_PROJECTS } from '../../../../../../shared/project/catalog/hidden-projects'
+import { NO_PROJECT_GROUP_FILTER } from '../../../../../../shared/project/groups/project-group-filter'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import { planSidebarRows } from '../../../../../../shared/sidebar-list/sidebar-row-plan'
 import { indexSidebarFeed } from '../../../../../../shared/sidebar-list/feed/sidebar-feed-index'
@@ -532,6 +533,7 @@ describe('popped-out workspace visibility and markers under hide-sleeping filter
         alwaysShowDefaultBranchWorkspace: true,
         repoMap,
         hiddenProjects: NO_HIDDEN_PROJECTS,
+        projectGroupFilter: NO_PROJECT_GROUP_FILTER,
         workspaceHostScope: 'all',
         defaultHostId: LOCAL_EXECUTION_HOST_ID,
         worktreeLineageById: {},
