@@ -10,7 +10,6 @@ import {
   SETTINGS_CHANGED_WHITELIST,
   type SettingsChangedKey
 } from '../../../shared/telemetry/schemas/telemetry-property-schemas'
-import type { AgentAwakeService } from '../../power/agent-awake-service'
 import { isAgentStatusHooksEnabledForAgent } from '../../../shared/agent-hook-listener/configuration/agent-status-hooks-setting'
 import { applyElectronProxySettings } from '../../network/proxy-settings'
 import { applyBrowserSessionProxies } from '../../browser/sessions/proxy/browser-session-proxy'
@@ -20,7 +19,6 @@ import { prepareLocalWorktreeRootsForRepos } from '../../workspaces/creation/wor
 import { scheduleCurrentWorktreeBaseDirectoryWatcherSync } from '../worktrees/creation/worktree-base-directory-watcher'
 import { haveSameDisabledTuiAgents } from '../../../shared/agent-launch/catalog/tui-agent-selection'
 import { hermesLaunchNeedsPlugin } from '../../hermes/hermes-arguments-profile'
-import { applyComputerAwakeSettingsUpdate } from '../../power/computer-awake-settings-update'
 
 const SETTINGS_CHANGED_WHITELIST_SET = new Set<string>(SETTINGS_CHANGED_WHITELIST)
 
@@ -34,12 +32,11 @@ const APPEARANCE_MENU_KEYS: readonly (keyof GlobalSettings)[] = [
 
 export async function applySettingsUpdateSideEffects(args: {
   store: Store
-  agentAwakeService?: AgentAwakeService
   sanitizedArgs: Partial<GlobalSettings>
   before: GlobalSettings
   result: GlobalSettings
 }): Promise<void> {
-  const { store, agentAwakeService, sanitizedArgs, before, result } = args
+  const { store, sanitizedArgs, before, result } = args
 
   if (
     'experimentalAgentDashboardPopout' in sanitizedArgs &&
@@ -71,7 +68,6 @@ export async function applySettingsUpdateSideEffects(args: {
       console.warn('[settings] failed to apply network proxy settings to browser sessions')
     }
   }
-  applyComputerAwakeSettingsUpdate(agentAwakeService, sanitizedArgs, result)
   const { getClaudeAgentViewService } = await import('../../claude/agent-view/agent-view-service')
   await getClaudeAgentViewService().reconcile(result)
   const hookSettingChanged =

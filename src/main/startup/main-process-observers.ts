@@ -111,6 +111,7 @@ export function initializeMainProcessObservers(store: Store): void {
     }
   })
   state.agentAwakeService.setBlockedByTeam(isKeepAwakeBlockedByTeam())
+  state.agentAwakeService.setKeepScreenOn(store.getSettings().keepScreenOn === true)
   state.agentAwakeService.setPowerPolicy(readComputerAwakePowerPolicy(store.getSettings()))
   const computerAwake = readComputerAwakeSelection(store.getSettings())
   if (store.getSettings().computerAwakeTimer && !computerAwake.timer) {

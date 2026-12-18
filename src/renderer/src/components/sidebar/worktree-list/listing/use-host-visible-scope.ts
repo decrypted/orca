@@ -25,6 +25,25 @@ import {
   getVisibleSidebarHostIdSet
 } from '../../../../../../shared/sidebar-list/hosts/host-filtering'
 
+export function visibleSidebarFolders(
+  folders: readonly FolderWorkspace[],
+  groups: readonly ProjectGroup[],
+  visibleHosts: ReadonlySet<ExecutionHostId> | null,
+  defaultHostId: ExecutionHostId,
+  botListed: ReadonlySet<string> | undefined,
+  pairedDevices: ReadonlyMap<string, string> | undefined
+): readonly FolderWorkspace[] {
+  const hostVisible = filterFolderWorkspacesForVisibleHosts(
+    withoutBotListedFolderWorkspaces(folders, botListed),
+    groups,
+    visibleHosts,
+    defaultHostId
+  )
+  return pairedDevices
+    ? filterFolderWorkspacesFromOtherDevices(hostVisible, pairedDevices)
+    : hostVisible
+}
+
 // Apply host/device and project-group scope consistently to repos, project groups and folder workspaces.
 export function useSidebarHostVisibleScope(args: {
   filterState: SidebarWorktreeFilters['filterState']
@@ -84,20 +103,15 @@ export function useSidebarHostVisibleScope(args: {
     [defaultHostId, projectGroupFilter, projectGroups, visibleHostIdSet]
   )
   const visibleFolderWorkspacesForRows = useMemo(() => {
-    const hostVisibleWorkspaces = filterFolderWorkspacesForVisibleHosts(
-      withoutBotListedFolderWorkspaces(folderWorkspaces, args.botListedWorktreeIdentities),
-      projectGroups,
-      visibleHostIdSet,
-      defaultHostId
-    )
-    const deviceVisibleWorkspaces = hideWorkspacesFromOtherDevices
-      ? filterFolderWorkspacesFromOtherDevices(
-          hostVisibleWorkspaces,
-          args.pairedDeviceIdsByEnvironment
-        )
-      : hostVisibleWorkspaces
     return withoutPoppedOutFolderWorkspaces(
-      deviceVisibleWorkspaces,
+      visibleSidebarFolders(
+        folderWorkspaces,
+        projectGroups,
+        visibleHostIdSet,
+        defaultHostId,
+        args.botListedWorktreeIdentities,
+        hideWorkspacesFromOtherDevices ? args.pairedDeviceIdsByEnvironment : undefined
+      ),
       hidePoppedOutWorkspaces,
       ownershipIndex,
       thisWindowKey

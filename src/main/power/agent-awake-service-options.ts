@@ -1,14 +1,12 @@
-import type { ComputerAwakeMode } from '../../shared/app-lifecycle/computer-awake-mode'
+import type {
+  ComputerAwakeMode,
+  ComputerAwakeTimer
+} from '../../shared/app-lifecycle/computer-awake-mode'
+import type { PowerSaveBlocker } from './electron-awake-blocker'
 import type { PowerSupplyReader } from './power-supply-reader'
 
-export type PowerSaveBlocker = {
-  start: (type: 'prevent-app-suspension' | 'prevent-display-sleep') => number
-  stop: (id: number) => void
-  isStarted: (id: number) => boolean
-}
-
 export type PlatformAwakeAssertion = {
-  start: (reason: string) => boolean | void
+  start: (reason: string, keepScreenOn: boolean) => boolean | void
   stop: (reason: string) => void
   dispose: () => void
   isAvailable?: () => boolean
@@ -33,4 +31,11 @@ export type AgentAwakeServiceOptions = {
   powerMonitor?: PowerMonitorEventSource | null
   powerSupplyReader?: PowerSupplyReader
   windowsAssertion?: PlatformAwakeAssertion
+}
+
+/** Committed settings the service applies together in one refresh; a timer only counts with mode. */
+export type AgentAwakeSettingsUpdate = {
+  mode?: ComputerAwakeMode
+  timer?: ComputerAwakeTimer | null
+  keepScreenOn?: boolean
 }

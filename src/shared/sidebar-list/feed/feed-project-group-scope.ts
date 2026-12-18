@@ -1,4 +1,5 @@
 import type { FolderWorkspace } from '../../folder-workspaces/folder-workspace-types'
+import type { HiddenProjectRowRef } from '../../project/catalog/hidden-projects'
 import {
   projectGroupRowHider,
   resolveProjectGroupFilter
@@ -12,18 +13,28 @@ type ScopedCatalog = {
   visibleProjectGroups: readonly ProjectGroup[]
 }
 
+type HiddenRowFacts = {
+  isInHiddenProject: (row: HiddenProjectRowRef) => boolean
+  isProjectHidden: (repoId: string) => boolean
+}
+
 /** The view's project-group filter, applied to the rows and catalog a feed reader lists. */
 export function feedProjectGroupScope(
   projectGroups: readonly ProjectGroup[],
   hiddenProjectGroupIds: readonly string[] | undefined,
   repoMap: ReadonlyMap<string, Repo>
 ): {
-  isRowHidden: ((row: { repoId: string }) => boolean) | undefined
+  /** A hidden group's rows read as a hidden project's (same lineage and reveal rules). */
+  hideRows: (facts: HiddenRowFacts) => HiddenRowFacts
   scopeCatalog: (catalog: ScopedCatalog) => ScopedCatalog
 } {
   const filter = resolveProjectGroupFilter(projectGroups, hiddenProjectGroupIds ?? [])
+  const isRowHidden = projectGroupRowHider(filter, (id) => repoMap.get(id))
   return {
-    isRowHidden: projectGroupRowHider(filter, (id) => repoMap.get(id)),
+    hideRows: (facts) =>
+      isRowHidden
+        ? { ...facts, isInHiddenProject: (row) => facts.isInHiddenProject(row) || isRowHidden(row) }
+        : facts,
     scopeCatalog: (catalog) =>
       filter.active
         ? {

@@ -1,3 +1,7 @@
+import type {
+  ComputerAwakeMode,
+  ComputerAwakePowerSettings
+} from '../app-lifecycle/computer-awake-mode'
 import type { ProviderAccountOrder } from '../agent-accounts/provider-account-order'
 import type { PausedAccounts } from './paused-accounts'
 import type { WorkspaceChatHistorySettings } from './workspace-chat-history-settings'
@@ -5,7 +9,6 @@ import type { ProjectGroupingClientSettings } from '../project/grouping/project-
 import type { AntigravityChatAuthSettings } from '../agent-accounts/antigravity/antigravity-chat-auth-config'
 import type { EmulatorOpeningSettings } from '../emulator/emulator-opening-preferences'
 import type { EmulatorClipboardSettings } from '../emulator/emulator-clipboard-settings'
-import type { ComputerAwakePowerSettings } from '../app-lifecycle/computer-awake-mode'
 import type { BrowserExtensionGlobalSettings } from '../browser/extensions/browser-extension-settings'
 import type { ClaudeAgentViewSettings } from '../agent-hook-listener/providers/claude/view/claude-agent-view'
 import type { WorktreeCardDisplaySettings } from '../worktree/card-display-settings-types'
@@ -146,6 +149,8 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
   WslRuntimeRetiredNoticeSetting & {
     /** On by default: compact a long idle Claude chat before its prompt cache expires. */
     nativeChatIdleCompaction?: boolean
+    /** Off by default: prepare context summaries while an agent works where supported. */
+    nativeChatBackgroundCompaction?: boolean
     /** Claude chats this host starts get Claude's Artifact tool, which adds context to every request. Absent means off. */
     nativeChatClaudeArtifactTool?: boolean
     providerAccountOrder?: ProviderAccountOrder
@@ -154,4 +159,10 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
     skipClaudeRateLimitResetConfirm: boolean
     /** Why: Force Push can overwrite others' commits on the remote; keep this skip separate from local confirmations. */
     skipForcePushConfirm: boolean
+    /** When true, Orca requests local awake assertions while hook-reported agents are working. */
+    keepComputerAwakeWhileAgentsRun: boolean
+    /** Optional for mixed-version compatibility; the legacy boolean maps true to Auto. */
+    computerAwakeMode?: ComputerAwakeMode
+    /** While Keep computer awake holds, hold the display too. Off by default; Modern Standby PCs hold it regardless. */
+    keepScreenOn?: boolean
   }

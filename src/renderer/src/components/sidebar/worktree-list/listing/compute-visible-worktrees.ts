@@ -8,6 +8,7 @@ import type { TerminalTab } from '../../../../../../shared/workspace-layout/term
 import type { WorktreeLineage } from '../../../../../../shared/worktree/lineage-types'
 import type { Worktree } from '../../../../../../shared/worktree/types'
 import { getWorktreeHostIdentity } from '../../../../../../shared/worktree/host-qualified-identity'
+import { withProjectGroupHidden } from '../../../../../../shared/sidebar-list/selection/project-group-row-facts'
 import {
   getWorktreeExecutionHostId,
   type ExecutionHostId,
@@ -155,19 +156,21 @@ export function computeVisibleWorktrees(
       resolveHostId,
       opts.thisWindowKey
     ),
+    botListedWorktreeIdentities: opts.botListedWorktreeIdentities,
     rankOf: (worktree) => rankByKey.get(keyOf(worktree)),
     filters: sidebarWorkspaceRowFilters(opts),
-    facts: buildDesktopWorkspaceRowFactReader(opts),
+    // A hidden group's rows read as a hidden project's (same lineage and reveal rules).
+    facts: withProjectGroupHidden(
+      buildDesktopWorkspaceRowFactReader(opts),
+      projectGroupRowHider(opts.projectGroupFilter, (id) => opts.repoMap.get(id))
+    ),
     worktreeLineageById: opts.worktreeLineageById,
     lineageParentIdentities: opts.lineageParentIdentities,
     isFolderProjectAnchor: opts.hiddenProjects.isFolderProjectAnchor,
     filterRepoIds: opts.filterRepoIds,
     injectLineageAncestors: opts.injectLineageAncestors,
     preserveLineageParentOrder: opts.preserveLineageParentOrder,
-    forcedVisibleWorktreeIds: opts.forcedVisibleWorktreeIds,
-    isHiddenByProjectGroup: projectGroupRowHider(opts.projectGroupFilter, (id) =>
-      opts.repoMap.get(id)
-    )
+    forcedVisibleWorktreeIds: opts.forcedVisibleWorktreeIds
   })
 }
 

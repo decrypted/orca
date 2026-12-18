@@ -19,7 +19,7 @@ import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { formatMinutesDuration } from '@/i18n/ui-intl-formatters'
 import {
-  AGENT_AWAKE_SETTING_ID,
+  AGENT_AWAKE_SEARCH_ENTRY_ID,
   formatAgentAwakeBatteryPercent,
   getAgentAwakeModeLabel,
   getAgentAwakeTimerLabel,
@@ -35,6 +35,7 @@ import {
   type ComputerAwakeMode,
   type ComputerAwakeSelection
 } from '../../../../shared/app-lifecycle/computer-awake-mode'
+import { KeepScreenOnMenuItem } from './KeepScreenOnMenuItem'
 import {
   readComputerAwakePowerPolicy,
   type ComputerAwakePause
@@ -218,6 +219,8 @@ export function CaffeinateStatusSegment(): React.JSX.Element | null {
           </DropdownMenuRadioItem>
         </DropdownMenuRadioGroup>
         <DropdownMenuSeparator />
+        <KeepScreenOnMenuItem awakeOff={mode === 'off'} />
+        <DropdownMenuSeparator />
         <DropdownMenuLabel>
           {t('auto.components.status.bar.CaffeinateStatusSegment.timerHeading', 'Keep awake for')}
         </DropdownMenuLabel>
@@ -254,7 +257,7 @@ export function CaffeinateStatusSegment(): React.JSX.Element | null {
                 openSettingsTarget({
                   pane: 'agents',
                   repoId: null,
-                  sectionId: AGENT_AWAKE_SETTING_ID
+                  sectionId: AGENT_AWAKE_SEARCH_ENTRY_ID
                 })
                 openSettingsPage()
               }}

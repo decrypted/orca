@@ -179,11 +179,12 @@ export function planSidebarFeedRows(
       scopedAncestorByIdentity,
       resolveWorktreeHostId
     ),
+    botListedWorktreeIdentities: isTabScope ? undefined : extras.botListedWorktreeIdentities,
     rankOf: (worktree) => rankByIdentity.get(getWorktreeHostIdentity(worktree)),
     filters: effectiveFilters,
     facts: {
       isArchived: (worktree) => worktree.isArchived,
-      ...hiddenProjectRowFacts(hiddenProjects),
+      ...projectGroupScope.hideRows(hiddenProjectRowFacts(hiddenProjects)),
       isFolderWorkspace: () => false,
       repoId: (worktree) => worktree.repoId,
       hostId: (worktree) => feedWorktreeHostId(index, worktree, defaultHostId),
@@ -208,8 +209,7 @@ export function planSidebarFeedRows(
     isFolderProjectAnchor: hiddenProjects.isFolderProjectAnchor,
     filterRepoIds: effectiveFilters.filterRepoIds,
     preserveLineageParentOrder: view.sortBy === 'manual',
-    forcedVisibleWorktreeIds,
-    isHiddenByProjectGroup: projectGroupScope.isRowHidden
+    forcedVisibleWorktreeIds
   })
 
   const visibleHostIdSet = getVisibleSidebarHostIdSet(

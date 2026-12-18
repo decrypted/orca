@@ -94,7 +94,7 @@ export function toggleHiddenProjectGroupId(
     : [...hiddenProjectGroupIds, id]
 }
 
-/** The row check selectVisibleSidebarWorktrees takes; undefined while nothing is hidden. */
+/** The row check behind the sidebar's hidden-group row facts; undefined while nothing is hidden. */
 export function projectGroupRowHider(
   filter: ProjectGroupFilter,
   repoOf: (repoId: string) => Pick<Repo, 'projectGroupId'> | undefined

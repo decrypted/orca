@@ -1,18 +1,8 @@
 import { useCallback } from 'react'
-import {
-  canHidePoppedOut,
-  isProjectWindow,
-  isSingleWorkspaceWindow,
-  isTabWindow
-} from '@/lib/workspace/ownership/window-ownership-client'
 import { getWorkspaceMarkerWindowKey } from '@/lib/workspace/ownership/window-ownership-index'
 import { useAppStore } from '@/store'
-import {
-  selectSidebarFilterState,
-  sidebarHasActiveFilters,
-  sidebarWorkspaceRowFilters
-} from '../controls/sidebar-filter-actions'
-import { clearSidebarFiltersKeepingActiveRow } from '../controls/sleeping-workspaces-visibility'
+import { sidebarWorkspaceRowFilters } from '../controls/sidebar-filter-actions'
+import { useSidebarListFilters } from './use-sidebar-list-filters'
 import type { AppState } from '@/store/types'
 import {
   readRuntimeStatuses,
@@ -44,6 +34,8 @@ import {
 } from '../../../../../../shared/workspace-view/workspace-creator-visibility'
 import { createSleepingSweepHiddenCheck } from './sleeping-sweep-visibility'
 import { selectFolderWorkspaces } from '@/store/workspaces/catalog/workspace-record-fields'
+import { readBotHiddenWorktreeIdentities } from '@/components/bots/use-bot-listed-worktree-identities'
+import { getWorktreeHostIdentity } from '../../../../../../shared/worktree/host-qualified-identity'
 import { revealInSidebarProjectGroupFilter } from '../controls/project-group-filter-selection'
 
 export type SidebarWorktreeFilters = ReturnType<typeof useSidebarWorktreeFilters>
@@ -128,11 +120,8 @@ function getRevealTargetHostId(state: AppState, worktree: Worktree, repo: Repo |
 }
 
 export function useSidebarWorktreeFilters() {
-  const tabWindow = isTabWindow()
-  const projectScoped = isProjectWindow() || isSingleWorkspaceWindow()
-  const ignorePoppedOut = !canHidePoppedOut()
-  const filterState = useAppStore(selectSidebarFilterState)
-
+  const { filterState, hasFilters, clearFilters, projectScoped, ignorePoppedOut } =
+    useSidebarListFilters()
   const revealWorkspaceFilters = useCallback(
     (worktree: Worktree) => {
       const state = useAppStore.getState()
@@ -157,6 +146,14 @@ export function useSidebarWorktreeFilters() {
       ) {
         state.setHidePoppedOutWorkspaces(false)
       }
+      if (
+        state.hideBotCreatedWorkspaces &&
+        readBotHiddenWorktreeIdentities(state, context.statuses).has(
+          getWorktreeHostIdentity(worktree)
+        )
+      ) {
+        state.setHideBotCreatedWorkspaces(false)
+      }
       // A scoped window ignores the group filter, so a reveal there leaves the main window's alone.
       if (projectScoped) {
         return
@@ -174,15 +171,5 @@ export function useSidebarWorktreeFilters() {
     [ignorePoppedOut, projectScoped]
   )
 
-  return {
-    filterState,
-    hasFilters: tabWindow
-      ? false
-      : sidebarHasActiveFilters(filterState, {
-          ignoreProjectAndHost: projectScoped,
-          ignorePoppedOut
-        }),
-    clearFilters: clearSidebarFiltersKeepingActiveRow,
-    revealWorkspaceFilters
-  }
+  return { filterState, hasFilters, clearFilters, revealWorkspaceFilters }
 }

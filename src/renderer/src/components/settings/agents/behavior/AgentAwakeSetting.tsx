@@ -6,7 +6,7 @@ import {
   getAgentAwakeSearchKeywords,
   getAgentAwakeTimerLabel,
   getAgentAwakeTitle,
-  AGENT_AWAKE_SETTING_ID
+  AGENT_AWAKE_SEARCH_ENTRY_ID
 } from './agent-awake-copy'
 import { SearchableSetting } from '../../section-layout/SearchableSetting'
 import { SettingsSegmentedControl } from '../../form-controls/SettingsFormControls'
@@ -52,7 +52,7 @@ export function AgentAwakeSetting({
       title={title}
       description={description}
       keywords={getAgentAwakeSearchKeywords(undefined, t)}
-      id={AGENT_AWAKE_SETTING_ID}
+      id={AGENT_AWAKE_SEARCH_ENTRY_ID}
     >
       <div data-settings-row="" className="flex flex-wrap items-start gap-x-4 gap-y-2 py-3">
         <div className="min-w-0 grow basis-48 space-y-0.5">
