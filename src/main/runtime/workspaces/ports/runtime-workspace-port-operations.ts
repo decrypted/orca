@@ -16,6 +16,7 @@ import {
   scanWorkspacePortsOnExecutionHost,
   type WorkspacePortExecutionHostDeps
 } from '../../../ports/workspace-port-execution-host'
+import { portDetectionOffScan } from '../../../ports/port-detection-off-scan'
 import { resolveWorktreeHostRouting } from '../catalog/worktree-launch-host-repo'
 import { createRepoRowExecutionHostLookup } from '../../../../shared/execution-host/worktree-execution-host-resolution'
 import {
@@ -25,10 +26,13 @@ import {
 import { RuntimeWorkspaceSleepOperations } from '../sleep/runtime-workspace-sleep-operations'
 export abstract class RuntimeWorkspacePortOperations extends RuntimeWorkspaceSleepOperations {
   async scanWorkspacePorts(repoId?: string, background = false): Promise<WorkspacePortScanResult> {
-    return scanWorkspacePortProbes(() => this.getWorkspacePortProbes(repoId), {
-      background,
-      repoId
-    })
+    return (
+      portDetectionOffScan(this.requireStore().getSettings()) ??
+      scanWorkspacePortProbes(() => this.getWorkspacePortProbes(repoId), {
+        background,
+        repoId
+      })
+    )
   }
 
   async killWorkspacePort(args: WorkspacePortKillRequest): Promise<WorkspacePortKillResult> {
@@ -38,8 +42,17 @@ export abstract class RuntimeWorkspacePortOperations extends RuntimeWorkspaceSle
   }
 
   // Why the workspace, not a client-named host: this server resolves where the workspace runs.
-  async scanWorkspacePortsOnHost(worktreeSelector: string): Promise<WorkspacePortHostScanResult> {
+  async scanWorkspacePortsOnHost(
+    worktreeSelector: string,
+    options: { ignorePortDetectionSetting?: boolean } = {}
+  ): Promise<WorkspacePortHostScanResult> {
     const { executionHostId } = await this.resolveRuntimeFileTarget(worktreeSelector)
+    const offScan = options.ignorePortDetectionSetting
+      ? null
+      : portDetectionOffScan(this.requireStore().getSettings())
+    if (offScan) {
+      return { ...offScan, executionHostId }
+    }
     return scanWorkspacePortsOnExecutionHost(executionHostId, this.getWorkspacePortHostDeps())
   }
 

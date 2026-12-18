@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react'
+import React, { useCallback, useMemo } from 'react'
 import { useAppStore } from '@/store'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import {
@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import type { WorktreeCardProperty } from '../../../../../../shared/ui-chrome/ui-chrome-types'
 import { getWorkspaceCardPropertiesValue } from '../../../../../../shared/workspace-view/workspace-view-options'
+import { isPortDetectionEnabled } from '../../../../../../shared/workspace/ports/port-detection-settings'
 import {
   AGENT_ACTIVITY_DISPLAY_OPTIONS,
   CARD_LAYOUT_OPTIONS,
@@ -40,6 +41,17 @@ function useToggleCardProperty(): (property: WorktreeCardProperty, checked: bool
       getAppStoreState().setWorktreeCardProperties(next)
     },
     [worktreeCardProperties]
+  )
+}
+
+// Why: hide Ports rather than unselect it, so turning detection back on restores the saved choice.
+function useAvailableCardOptions<T extends { id: WorktreeCardProperty }>(
+  options: readonly T[]
+): readonly T[] {
+  const portDetectionEnabled = useAppStoreKey('settings', isPortDetectionEnabled)
+  return useMemo(
+    () => (portDetectionEnabled ? options : options.filter((opt) => opt.id !== 'ports')),
+    [options, portDetectionEnabled]
   )
 }
 
@@ -113,7 +125,11 @@ export function WorktreeCardPropertiesMenuItem({
   const agentActivityDisplayMode = useAppStoreKey('agentActivityDisplayMode')
   const setAgentActivityDisplayMode = getAppStoreState().setAgentActivityDisplayMode
   const toggleProperty = useToggleCardProperty()
-  const value = getWorkspaceCardPropertiesValue(worktreeCardProperties, compact)
+  const propertyOptions = useAvailableCardOptions(PROPERTY_OPTIONS)
+  const value = getWorkspaceCardPropertiesValue(
+    worktreeCardProperties.filter((property) => propertyOptions.some((opt) => opt.id === property)),
+    compact
+  )
   return (
     <DropdownMenuSub>
       <DropdownMenuSubTrigger>
@@ -134,7 +150,7 @@ export function WorktreeCardPropertiesMenuItem({
         className="w-48"
         data-workspace-board-preserve-open={boardAttr(preserveWorkspaceBoardOpen)}
       >
-        {PROPERTY_OPTIONS.map((opt) => (
+        {propertyOptions.map((opt) => (
           <DropdownMenuCheckboxItem
             key={opt.id}
             checked={worktreeCardProperties.includes(opt.id)}

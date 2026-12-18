@@ -573,6 +573,7 @@
     },
     "newTab": {
       "emptyHint": "Search or enter an address above. Sites you visit, dev servers running in this workspace, and its PR and issue will show up here.",
+      "emptyHintPortDetectionOff": "Search or enter an address above. Sites you visit and this workspace's PR and issue will show up here. Port detection is off, so dev servers won't.",
       "openServerFailed": "Couldn’t open {{address}}",
       "removedFromHistory": "Removed “{{title}}” from history",
       "removeSuggestion": "Remove from history",
@@ -3424,6 +3425,23 @@
       "keyboardShortcuts": "Keyboard shortcuts",
       "privacySecurity": "Privacy & security",
       "usageAccounts": "Usage & accounts"
+    },
+    "backgroundActivity": {
+      "title": "Background activity",
+      "description": "Checks Orca runs on its own while you work.",
+      "portDetection": {
+        "title": "Detect ports",
+        "description": "Show which ports your workspaces listen on, locally and on remote hosts. When off, Orca stops checking which ports listen on this computer, also for connected clients, and hides the Ports status bar item.",
+        "keywords": {
+          "ports": "ports",
+          "scan": "scan",
+          "localhost": "localhost",
+          "server": "server",
+          "polling": "polling",
+          "background": "background",
+          "remote": "remote"
+        }
+      }
     }
   },
   "menu": {
@@ -14713,7 +14731,8 @@
         },
         "BrowserLocalhostWorktreeLabelsSetting": {
           "1db3c8b983": "Give each worktree its own localhost URLs to distinguish tabs.",
-          "1af20fbf51": "Localhost worktree labels"
+          "1af20fbf51": "Localhost worktree labels",
+          "needsPortDetection": "Needs port detection, which is off in Advanced."
         },
         "AgentRuntimeSetting": {
           "label": "Agent runtime",
@@ -17114,7 +17133,9 @@
             "remotePortOutOfRange": "Remote port must be 1–65535",
             "localPortOutOfRange": "Local port must be 1–65535",
             "localPortInUse": "Port {{port}} is already in use. Choose a different local port.",
-            "localPortRequiresPrivileges": "Port {{port}} requires elevated privileges. Use a local port ≥ 1024."
+            "localPortRequiresPrivileges": "Port {{port}} requires elevated privileges. Use a local port ≥ 1024.",
+            "detectionOff": "Port detection is off",
+            "turnOnDetection": "Turn on port detection"
           },
           "SearchFilters": {
             "01e4671ccf": "e.g. *.min.js, dist/**",
