@@ -579,6 +579,7 @@
     },
     "newTab": {
       "emptyHint": "Search or enter an address above. Sites you visit, dev servers running in this workspace, and its PR and issue will show up here.",
+      "emptyHintPortDetectionOff": "Search or enter an address above. Sites you visit and this workspace's PR and issue will show up here. Port detection is off, so dev servers won't.",
       "openServerFailed": "Couldn’t open {{address}}",
       "removedFromHistory": "Removed “{{title}}” from history",
       "removeSuggestion": "Remove from history",
@@ -3492,6 +3493,36 @@
     "openIn": {
       "labelRequired": "Enter a menu label to save this app.",
       "commandRequired": "Enter a terminal command to save this app."
+    },
+    "backgroundActivity": {
+      "title": "Background activity",
+      "description": "Checks Orca runs on its own while you work.",
+      "portDetection": {
+        "title": "Detect ports",
+        "description": "Show which ports your workspaces listen on, locally and on remote hosts. When off, Orca stops checking which ports listen on this computer, also for connected clients, and hides the Ports status bar item.",
+        "keywords": {
+          "ports": "ports",
+          "scan": "scan",
+          "localhost": "localhost",
+          "server": "server",
+          "polling": "polling",
+          "background": "background",
+          "remote": "remote"
+        }
+      },
+      "remoteHostAutoConnect": {
+        "title": "Connect to remote hosts automatically",
+        "description": "Let Orca connect to SSH hosts, and the Orca servers on them, on its own: at launch and in the background. When off, it connects a host only when you do. Servers paired directly, without an SSH host, are not affected.",
+        "keywords": {
+          "ssh": "ssh",
+          "remote": "remote",
+          "reconnect": "reconnect",
+          "launch": "launch",
+          "startup": "startup",
+          "server": "server",
+          "background": "background"
+        }
+      }
     }
   },
   "menu": {
@@ -12268,6 +12299,7 @@
           "proxyConnectionReuseHelp": "Faster connects through slow ProxyCommand or ProxyJump hosts. Only enable if your ssh_config doesn't rely on host-specific Match or %h rules.",
           "reconnectOnLaunch": "Reconnect on launch",
           "reconnectOnLaunchHelp": "When off, Orca leaves this host, and any Orca server reached through it, disconnected at launch until you connect it.",
+          "reconnectOnLaunchGlobalHelp": "Turning off Connect to remote hosts automatically does this for every host.",
           "allowRemoteCliControl": "Browser tab control",
           "allowRemoteCliControlHelp": "Lets agents on this host use browser tabs in its workspaces. No access to files, clipboard, or cookies.",
           "allowRemoteCliControlPausedBadge": "Paused",
@@ -14792,7 +14824,8 @@
         },
         "BrowserLocalhostWorktreeLabelsSetting": {
           "1db3c8b983": "Give each worktree its own localhost URLs to distinguish tabs.",
-          "1af20fbf51": "Localhost worktree labels"
+          "1af20fbf51": "Localhost worktree labels",
+          "needsPortDetection": "Needs port detection, which is off in Advanced."
         },
         "AgentRuntimeSetting": {
           "label": "Agent runtime",
@@ -17195,7 +17228,9 @@
             "remotePortOutOfRange": "Remote port must be 1–65535",
             "localPortOutOfRange": "Local port must be 1–65535",
             "localPortInUse": "Port {{port}} is already in use. Choose a different local port.",
-            "localPortRequiresPrivileges": "Port {{port}} requires elevated privileges. Use a local port ≥ 1024."
+            "localPortRequiresPrivileges": "Port {{port}} requires elevated privileges. Use a local port ≥ 1024.",
+            "detectionOff": "Port detection is off",
+            "turnOnDetection": "Turn on port detection"
           },
           "SearchFilters": {
             "01e4671ccf": "e.g. *.min.js, dist/**",

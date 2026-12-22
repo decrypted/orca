@@ -159,7 +159,7 @@ export function useStatusBarController(floatingTerminalOpen: boolean) {
     statusBarItems.includes(id) ? getVisibleUsageProvider(id, limits, usageSettings) : null
   const showSsh = statusBarItems.includes('ssh')
   const showResourceUsage = statusBarItems.includes('resource-usage')
-  const showPorts = statusBarItems.includes('ports')
+  const showPorts = statusBarItems.includes('ports') && settings?.portDetectionEnabled !== false
   const showGitBlame = statusBarItems.includes('git-blame')
   const showFloatingTerminalToggle =
     floatingTerminalEnabled && floatingTerminalTriggerLocation === 'status-bar'
