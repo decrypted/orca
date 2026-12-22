@@ -3889,7 +3889,7 @@ html.native-shell body > .status-bar-change-notice-card {
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--ring) 50%, transparent);
 }
 
-@media (prefers-reduced-motion: no-preference) {
+@variant motion-safe {
   [data-worktree-virtual-row]:not([data-row-offscreen]) {
     [data-worktree-card-surface] {
       transition-property: opacity, padding-top, padding-bottom;
