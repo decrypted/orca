@@ -1,5 +1,5 @@
 import type { FolderWorkspace } from '../../folder-workspaces/folder-workspace-types'
-import type { HiddenProjectRowRef } from '../../project/catalog/hidden-projects'
+import { hiddenProjectRowFacts, type HiddenProjects } from '../../project/catalog/hidden-projects'
 import {
   projectGroupRowHider,
   resolveProjectGroupFilter
@@ -7,45 +7,40 @@ import {
 import type { ProjectGroup } from '../../project/groups/project-group-types'
 import type { Repo } from '../../repository/repo-types'
 
-type ScopedCatalog = {
-  visibleRepos: readonly Repo[]
-  visibleFolderWorkspaces: readonly FolderWorkspace[]
-  visibleProjectGroups: readonly ProjectGroup[]
+type FeedGroupCatalog = {
+  repos: readonly Repo[]
+  projectGroups: readonly ProjectGroup[]
+  folderWorkspaces: readonly FolderWorkspace[]
 }
 
-type HiddenRowFacts = {
-  isInHiddenProject: (row: HiddenProjectRowRef) => boolean
-  isProjectHidden: (repoId: string) => boolean
+type FeedProjectGroupScope = FeedGroupCatalog & {
+  /** A hidden group's rows read as a hidden project's (same lineage and reveal rules). */
+  rowFacts: (hiddenProjects: HiddenProjects) => ReturnType<typeof hiddenProjectRowFacts>
 }
 
 /** The view's project-group filter, applied to the rows and catalog a feed reader lists. */
 export function feedProjectGroupScope(
-  projectGroups: readonly ProjectGroup[],
+  { repos, projectGroups, folderWorkspaces }: FeedGroupCatalog,
   hiddenProjectGroupIds: readonly string[] | undefined,
   repoMap: ReadonlyMap<string, Repo>
-): {
-  /** A hidden group's rows read as a hidden project's (same lineage and reveal rules). */
-  hideRows: (facts: HiddenRowFacts) => HiddenRowFacts
-  scopeCatalog: (catalog: ScopedCatalog) => ScopedCatalog
-} {
+): FeedProjectGroupScope {
   const filter = resolveProjectGroupFilter(projectGroups, hiddenProjectGroupIds ?? [])
   const isRowHidden = projectGroupRowHider(filter, (id) => repoMap.get(id))
+  if (!isRowHidden) {
+    return { repos, projectGroups, folderWorkspaces, rowFacts: hiddenProjectRowFacts }
+  }
   return {
-    hideRows: (facts) =>
-      isRowHidden
-        ? { ...facts, isInHiddenProject: (row) => facts.isInHiddenProject(row) || isRowHidden(row) }
-        : facts,
-    scopeCatalog: (catalog) =>
-      filter.active
-        ? {
-            visibleRepos: catalog.visibleRepos.filter((repo) => !filter.isRepoHidden(repo)),
-            visibleFolderWorkspaces: catalog.visibleFolderWorkspaces.filter(
-              (folder) => !filter.isGroupHidden(folder.projectGroupId)
-            ),
-            visibleProjectGroups: catalog.visibleProjectGroups.filter(
-              (group) => !filter.isGroupHidden(group.id)
-            )
-          }
-        : catalog
+    repos: repos.filter((repo) => !filter.isRepoHidden(repo)),
+    projectGroups: projectGroups.filter((group) => !filter.isGroupHidden(group.id)),
+    folderWorkspaces: folderWorkspaces.filter(
+      (folder) => !filter.isGroupHidden(folder.projectGroupId)
+    ),
+    rowFacts: (hiddenProjects) => {
+      const facts = hiddenProjectRowFacts(hiddenProjects)
+      return {
+        ...facts,
+        isInHiddenProject: (row) => facts.isInHiddenProject(row) || isRowHidden(row)
+      }
+    }
   }
 }

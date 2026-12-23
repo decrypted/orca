@@ -12,12 +12,10 @@ import type { ProjectOrderBy } from '../../ui-chrome/ui-chrome-types'
 import { isWorkspaceOwnedBySomeoneElse } from '../../workspace-view/workspace-creator-visibility'
 import type { WorkspaceRowFilters } from '../../workspace-view/workspace-row-filters'
 import type { WorkspaceSortBy as SortBy } from '../../workspace-view/workspace-row-sort'
+import { withoutRelayedWslCopies } from '../../remote-runtime/relay/relayed-wsl-listed-copies'
+import { getFolderWorkspaceHostIdentity } from '../../folder-workspaces/folder-workspace-worktree'
 import { getWorktreeHostIdentity } from '../../worktree/host-qualified-identity'
-import {
-  hiddenProjectRowFacts,
-  indexHiddenProjects,
-  NO_HIDDEN_PROJECTS
-} from '../../project/catalog/hidden-projects'
+import { indexHiddenProjects, NO_HIDDEN_PROJECTS } from '../../project/catalog/hidden-projects'
 import {
   buildFeedHostOptions,
   feedPairedDeviceIdsByEnvironment,
@@ -112,7 +110,7 @@ export function planSidebarFeedRows(
   rankedIdentities: readonly string[],
   extras: SidebarFeedWindowExtras = {}
 ): SidebarFeedPlan {
-  const { repos, projectGroups } = catalog
+  const { repos } = catalog
   const { defaultHostId, groupBy } = view
   const { workspaces, worktrees: allWorktrees, folderWorkspaces, repoMap } = index
   const byIdentity = new Map(workspaces.map((entry) => [entry.identity, entry]))
@@ -141,10 +139,12 @@ export function planSidebarFeedRows(
   const pairedDeviceIdsByEnvironment = feedPairedDeviceIdsByEnvironment(domains)
   const projectWindowScope = extras.projectWindowScope
   const isTabScope = projectWindowScope?.kind === 'tab'
+  // A scoped window shows one route's rows, so there is no direct copy to list instead.
+  const relayedWslCopies = projectWindowScope ? undefined : extras.relayedWslCopies
   const hiddenProjects = isTabScope ? NO_HIDDEN_PROJECTS : indexHiddenProjects(repos, defaultHostId)
   // A scoped window shows its claim whatever the main window filters, as with the project filter.
-  const hiddenGroupIds = projectWindowScope ? undefined : view.hiddenProjectGroupIds
-  const projectGroupScope = feedProjectGroupScope(projectGroups, hiddenGroupIds, repoMap)
+  const hiddenGroups = projectWindowScope ? undefined : view.hiddenProjectGroupIds
+  const groupScope = feedProjectGroupScope({ ...catalog, folderWorkspaces }, hiddenGroups, repoMap)
   const ownershipFilter = createPoppedOutOwnershipFilter(
     extras.hidePoppedOutWorkspaces === true && !projectWindowScope,
     extras.windowOwnership,
@@ -168,7 +168,7 @@ export function planSidebarFeedRows(
   const resolveWorktreeHostId = (worktree: Worktree): ExecutionHostId =>
     feedWorktreeHostId(index, worktree, defaultHostId) ?? defaultHostId
 
-  const visibleWorktrees = selectVisibleSidebarWorktrees({
+  const everyVisibleWorktree = selectVisibleSidebarWorktrees({
     rows: ownershipFilter.filterWorktrees(
       isTabScope
         ? scopedWorktrees
@@ -184,7 +184,7 @@ export function planSidebarFeedRows(
     filters: effectiveFilters,
     facts: {
       isArchived: (worktree) => worktree.isArchived,
-      ...projectGroupScope.hideRows(hiddenProjectRowFacts(hiddenProjects)),
+      ...groupScope.rowFacts(hiddenProjects),
       isFolderWorkspace: () => false,
       repoId: (worktree) => worktree.repoId,
       hostId: (worktree) => feedWorktreeHostId(index, worktree, defaultHostId),
@@ -211,33 +211,37 @@ export function planSidebarFeedRows(
     preserveLineageParentOrder: view.sortBy === 'manual',
     forcedVisibleWorktreeIds
   })
+  const visibleWorktrees = withoutRelayedWslCopies(
+    everyVisibleWorktree,
+    getWorktreeHostIdentity,
+    relayedWslCopies
+  )
 
   const visibleHostIdSet = getVisibleSidebarHostIdSet(
     view.visibleWorkspaceHostIds,
     view.workspaceHostScope
   )
-  const ownedRepos = ownershipFilter.filterRepos(
+  const visibleRepos = ownershipFilter.filterRepos(
     projectWindowScope
       ? filterReposForProjectWindow(repos, projectWindowScope)
-      : filterReposForVisibleHosts(repos, visibleHostIdSet, defaultHostId),
+      : filterReposForVisibleHosts(groupScope.repos, visibleHostIdSet, defaultHostId),
     defaultHostId
   )
   const folderScope = resolveFeedFolderScope({
     projectWindowScope,
-    folderWorkspaces,
-    projectGroups,
+    folderWorkspaces: groupScope.folderWorkspaces,
+    projectGroups: groupScope.projectGroups,
     botListedWorktreeIdentities: extras.botListedWorktreeIdentities,
     visibleHostIdSet,
     defaultHostId,
     hideWorkspacesFromOtherDevices: view.filters.hideWorkspacesFromOtherDevices,
     pairedDeviceIdsByEnvironment
   })
-  const { visibleRepos, visibleFolderWorkspaces, visibleProjectGroups } =
-    projectGroupScope.scopeCatalog({
-      visibleRepos: ownedRepos,
-      visibleFolderWorkspaces: ownershipFilter.filterFolders(folderScope.visibleFolderWorkspaces),
-      visibleProjectGroups: folderScope.visibleProjectGroups
-    })
+  const visibleFolderWorkspaces = withoutRelayedWslCopies(
+    ownershipFilter.filterFolders(folderScope.visibleFolderWorkspaces),
+    getFolderWorkspaceHostIdentity,
+    relayedWslCopies
+  )
   const listed = new Set(workspaces.map((entry) => entry.worktree.id))
   const pendingCreations =
     projectWindowScope?.kind === 'pending'
@@ -276,7 +280,7 @@ export function planSidebarFeedRows(
     lineageParentIdentities: index.lineageParentIdentities,
     worktreeMap,
     nestLineage: true,
-    projectGroups: visibleProjectGroups,
+    projectGroups: folderScope.visibleProjectGroups,
     placeholderRepoIds,
     importedWorktreesByRepo: filterRepoCandidateMapForProjectWindow(
       extras.importedWorktreesByRepo,
@@ -301,7 +305,7 @@ export function planSidebarFeedRows(
     worktreeMap,
     lineageById,
     placeholderRepoIds,
-    visibleProjectGroups,
+    visibleProjectGroups: folderScope.visibleProjectGroups,
     visibleFolderWorkspaces,
     orderedHostOptions: orderHostSectionOptions(
       hostOptions,

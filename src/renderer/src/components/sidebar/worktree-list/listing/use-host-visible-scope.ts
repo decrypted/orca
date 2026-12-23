@@ -1,5 +1,10 @@
 import { useMemo } from 'react'
 import type { FolderWorkspace } from '../../../../../../shared/folder-workspaces/folder-workspace-types'
+import { getFolderWorkspaceHostIdentity } from '../../../../../../shared/folder-workspaces/folder-workspace-worktree'
+import {
+  withoutRelayedWslCopies,
+  type RelayedWslCopies
+} from '../../../../../../shared/remote-runtime/relay/relayed-wsl-listed-copies'
 import type { ProjectGroup } from '../../../../../../shared/project/groups/project-group-types'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import {
@@ -54,6 +59,7 @@ export function useSidebarHostVisibleScope(args: {
   pairedDeviceIdsByEnvironment: Parameters<typeof filterFolderWorkspacesFromOtherDevices>[1]
   /** Listed under their bot instead (compute-visible-worktrees.ts). */
   botListedWorktreeIdentities?: ReadonlySet<string>
+  relayedWslCopies?: RelayedWslCopies
   projectGroupFilter: ProjectGroupFilter
 }) {
   const { filterState, defaultHostId, repos, projectGroups, folderWorkspaces, projectGroupFilter } =
@@ -103,22 +109,27 @@ export function useSidebarHostVisibleScope(args: {
     [defaultHostId, projectGroupFilter, projectGroups, visibleHostIdSet]
   )
   const visibleFolderWorkspacesForRows = useMemo(() => {
-    return withoutPoppedOutFolderWorkspaces(
-      visibleSidebarFolders(
-        folderWorkspaces,
-        projectGroups,
-        visibleHostIdSet,
-        defaultHostId,
-        args.botListedWorktreeIdentities,
-        hideWorkspacesFromOtherDevices ? args.pairedDeviceIdsByEnvironment : undefined
-      ),
-      hidePoppedOutWorkspaces,
-      ownershipIndex,
-      thisWindowKey
-    ).filter((folder) => !projectGroupFilter.isGroupHidden(folder.projectGroupId))
+    return withoutRelayedWslCopies(
+      withoutPoppedOutFolderWorkspaces(
+        visibleSidebarFolders(
+          folderWorkspaces,
+          projectGroups,
+          visibleHostIdSet,
+          defaultHostId,
+          args.botListedWorktreeIdentities,
+          hideWorkspacesFromOtherDevices ? args.pairedDeviceIdsByEnvironment : undefined
+        ),
+        hidePoppedOutWorkspaces,
+        ownershipIndex,
+        thisWindowKey
+      ).filter((folder) => !projectGroupFilter.isGroupHidden(folder.projectGroupId)),
+      getFolderWorkspaceHostIdentity,
+      args.relayedWslCopies
+    )
   }, [
     args.botListedWorktreeIdentities,
     args.pairedDeviceIdsByEnvironment,
+    args.relayedWslCopies,
     defaultHostId,
     folderWorkspaces,
     hidePoppedOutWorkspaces,
