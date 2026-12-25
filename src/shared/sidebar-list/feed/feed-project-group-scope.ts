@@ -2,7 +2,8 @@ import type { FolderWorkspace } from '../../folder-workspaces/folder-workspace-t
 import { hiddenProjectRowFacts, type HiddenProjects } from '../../project/catalog/hidden-projects'
 import {
   projectGroupRowHider,
-  resolveProjectGroupFilter
+  resolveProjectGroupFilter,
+  withoutHiddenProjectGroups
 } from '../../project/groups/project-group-filter'
 import type { ProjectGroup } from '../../project/groups/project-group-types'
 import type { Repo } from '../../repository/repo-types'
@@ -30,11 +31,7 @@ export function feedProjectGroupScope(
     return { repos, projectGroups, folderWorkspaces, rowFacts: hiddenProjectRowFacts }
   }
   return {
-    repos: repos.filter((repo) => !filter.isRepoHidden(repo)),
-    projectGroups: projectGroups.filter((group) => !filter.isGroupHidden(group.id)),
-    folderWorkspaces: folderWorkspaces.filter(
-      (folder) => !filter.isGroupHidden(folder.projectGroupId)
-    ),
+    ...withoutHiddenProjectGroups({ repos, projectGroups, folderWorkspaces }, filter),
     rowFacts: (hiddenProjects) => {
       const facts = hiddenProjectRowFacts(hiddenProjects)
       return {

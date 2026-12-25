@@ -1,7 +1,7 @@
 import type { SettingsSearchEntry } from '../../search/settings-search'
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
 import { translate } from '@/i18n/i18n'
-import { translateSearchKeyword } from '../../search/settings-search-keywords'
+import { searchKeywords } from '../../search/settings-search-keywords'
 import { getRemoteHostAutoConnectSearchEntry } from '../../remote-host-auto-connect/remote-host-auto-connect-search'
 
 export const getBackgroundActivitySearchEntry = createLocalizedCatalog(
@@ -13,36 +13,15 @@ export const getBackgroundActivitySearchEntry = createLocalizedCatalog(
           'settings.backgroundActivity.portDetection.description',
           'Show which ports your workspaces listen on, locally and on remote hosts. When off, Orca stops checking which ports listen on this computer, also for connected clients, and hides the Ports status bar item.'
         ),
-        keywords: [
-          ...translateSearchKeyword(
-            'settings.backgroundActivity.portDetection.keywords.ports',
-            'ports'
-          ),
-          ...translateSearchKeyword(
-            'settings.backgroundActivity.portDetection.keywords.scan',
-            'scan'
-          ),
-          ...translateSearchKeyword(
-            'settings.backgroundActivity.portDetection.keywords.localhost',
-            'localhost'
-          ),
-          ...translateSearchKeyword(
-            'settings.backgroundActivity.portDetection.keywords.server',
-            'server'
-          ),
-          ...translateSearchKeyword(
-            'settings.backgroundActivity.portDetection.keywords.polling',
-            'polling'
-          ),
-          ...translateSearchKeyword(
-            'settings.backgroundActivity.portDetection.keywords.background',
-            'background'
-          ),
-          ...translateSearchKeyword(
-            'settings.backgroundActivity.portDetection.keywords.remote',
-            'remote'
-          )
-        ]
+        keywords: searchKeywords([
+          ['settings.backgroundActivity.portDetection.keywords.ports', 'ports'],
+          ['settings.backgroundActivity.portDetection.keywords.scan', 'scan'],
+          ['settings.backgroundActivity.portDetection.keywords.localhost', 'localhost'],
+          ['settings.backgroundActivity.portDetection.keywords.server', 'server'],
+          ['settings.backgroundActivity.portDetection.keywords.polling', 'polling'],
+          ['settings.backgroundActivity.portDetection.keywords.background', 'background'],
+          ['settings.backgroundActivity.portDetection.keywords.remote', 'remote']
+        ])
       },
       remoteHostAutoConnect: getRemoteHostAutoConnectSearchEntry()
     }) satisfies Record<string, SettingsSearchEntry>

@@ -15,7 +15,7 @@ export const WORKSPACE_PORT_METHODS = [
     share: 'not-shared',
     params: WorkspacePortScanParams,
     handler: async (params, { runtime }) =>
-      runtime.scanWorkspacePorts(params.repoId, params.background)
+      runtime.workspacePorts.scan(params.repoId, params.background)
   }),
   defineMethod({
     name: 'workspacePorts.kill',
@@ -23,7 +23,7 @@ export const WORKSPACE_PORT_METHODS = [
     share: 'not-shared',
     params: WorkspacePortKillParams,
     handler: async (params, { runtime }) =>
-      runtime.killWorkspacePort({
+      runtime.workspacePorts.kill({
         repoId: params.repoId,
         pid: params.pid,
         port: params.port
@@ -42,7 +42,7 @@ export const WORKSPACE_PORT_METHODS = [
     share: 'not-shared',
     params: WorkspacePortScanHostParams,
     handler: async (params, { runtime }) =>
-      runtime.scanWorkspacePortsOnHost(params.worktree, {
+      runtime.workspacePorts.scanOnHost(params.worktree, {
         ignorePortDetectionSetting: params.ignorePortDetectionSetting === true
       })
   }),
@@ -52,7 +52,7 @@ export const WORKSPACE_PORT_METHODS = [
     share: 'not-shared',
     params: WorkspacePortKillHostParams,
     handler: async (params, { runtime }) =>
-      runtime.killWorkspacePortOnHost({
+      runtime.workspacePorts.killOnHost({
         worktree: params.worktree,
         executionHostId: params.executionHostId,
         pid: params.pid,

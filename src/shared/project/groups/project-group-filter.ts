@@ -1,3 +1,4 @@
+import type { FolderWorkspace } from '../../folder-workspaces/folder-workspace-types'
 import type { Repo } from '../../repository/repo-types'
 import type { ProjectGroup } from './project-group-types'
 
@@ -60,6 +61,29 @@ export function resolveProjectGroupFilter(
       repo.projectGroupId && parentById.has(repo.projectGroupId)
         ? hiddenGroupIds.has(repo.projectGroupId)
         : ungroupedHidden
+  }
+}
+
+type ProjectGroupCatalog = {
+  repos: readonly Repo[]
+  projectGroups: readonly ProjectGroup[]
+  folderWorkspaces: readonly FolderWorkspace[]
+}
+
+/** The catalog without hidden groups and their members; the same object while nothing is hidden. */
+export function withoutHiddenProjectGroups(
+  catalog: ProjectGroupCatalog,
+  filter: ProjectGroupFilter
+): ProjectGroupCatalog {
+  if (!filter.active) {
+    return catalog
+  }
+  return {
+    repos: catalog.repos.filter((repo) => !filter.isRepoHidden(repo)),
+    projectGroups: catalog.projectGroups.filter((group) => !filter.isGroupHidden(group.id)),
+    folderWorkspaces: catalog.folderWorkspaces.filter(
+      (folder) => !filter.isGroupHidden(folder.projectGroupId)
+    )
   }
 }
 

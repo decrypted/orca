@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import {
   OptionalBoolean,
+  OptionalPositiveInt,
   OptionalString,
   requiredNumber,
   requiredString
@@ -26,7 +27,9 @@ export const WorkspacePortProbePageParams = lazyZodSchema(() =>
   z.object({
     host: requiredString('Missing host'),
     port: requiredNumber('Missing port'),
-    protocol: z.enum(['http', 'https'])
+    protocol: z.enum(['http', 'https']),
+    expectedPid: OptionalPositiveInt,
+    expectedSocketId: OptionalString
   })
 )
 

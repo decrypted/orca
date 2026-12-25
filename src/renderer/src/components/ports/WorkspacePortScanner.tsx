@@ -28,6 +28,7 @@ import {
 } from '@/lib/workspace-ports/use-quiet-port-scan'
 import { useScanTargetsWithoutHeldHosts } from '@/lib/workspace-ports/use-scan-targets-without-held-hosts'
 import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import { errorMessage } from '../../../../shared/errors/error-message'
 import {
   makeUnavailableScan,
   mergeWorkspacePortScans,
@@ -178,7 +179,7 @@ export function WorkspacePortScanner({ enabled = true }: { enabled?: boolean }):
           try {
             return { key, request, result: await request.result }
           } catch (error) {
-            const message = error instanceof Error ? error.message : String(error)
+            const message = errorMessage(error)
             return {
               key,
               request,
