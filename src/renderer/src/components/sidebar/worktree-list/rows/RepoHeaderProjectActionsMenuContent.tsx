@@ -36,6 +36,7 @@ import { getProjectGroupMoveTargetHosts } from '@/store/project-groups/project-g
 import { setProjectHidden } from '../../hidden-projects/set-project-hidden'
 import { ProjectGroupMoveTargetName } from './ProjectGroupMoveTargetName'
 import { stopRepoHeaderMenuEvent } from './header-event-guards'
+import { ProjectScopeSleepMenuItem } from '../../workspace-actions/sleep/ProjectScopeSleepMenuItem'
 import type { RepoHeaderProjectActions } from './repo-header-project-actions'
 import {
   RepoHeaderWindowMenuItems,
@@ -149,6 +150,10 @@ export function RepoHeaderProjectActionsMenuContent({
       ) : null}
       <WslMoveProjectMenuItem repo={repo} />
       <RepoHeaderWindowMenuItems resolvedEntries={resolvedWindowEntries} />
+      <ProjectScopeSleepMenuItem
+        leadingSeparator
+        scope={{ kind: 'project', repos: hostRepos ? [...hostRepos.values()] : [repo] }}
+      />
       <DropdownMenuSeparator />
       <DropdownMenuItem
         onSelect={() =>
