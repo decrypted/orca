@@ -27,10 +27,12 @@ export type SidebarFilterState = {
   alwaysShowDefaultBranchWorkspace?: boolean
   visibleWorkspaceHostIds?: readonly ExecutionHostId[] | null
   workspaceHostScope?: ExecutionHostScope
+  /** Desktop-only, so it sits outside the shared row filters the phone also applies. */
+  hiddenProjectGroupIds: readonly string[]
 }
 
 export function sidebarWorkspaceRowFilters(
-  state: SidebarFilterState,
+  state: Omit<SidebarFilterState, 'hiddenProjectGroupIds'>,
   options?: { ignoreProjectAndHost?: boolean }
 ): WorkspaceRowFilters {
   const filters: WorkspaceRowFilters = {
@@ -61,7 +63,8 @@ export const SIDEBAR_FILTER_KEYS = [
   'hidePoppedOutWorkspaces',
   'alwaysShowDefaultBranchWorkspace',
   'visibleWorkspaceHostIds',
-  'workspaceHostScope'
+  'workspaceHostScope',
+  'hiddenProjectGroupIds'
 ] as const satisfies readonly (keyof SidebarFilterState)[]
 
 type StoreFilters = Pick<AppState, (typeof SIDEBAR_FILTER_KEYS)[number]>
@@ -85,7 +88,8 @@ export function selectSidebarFilterState(state: StoreFilters): StoreFilters {
     hidePoppedOutWorkspaces: state.hidePoppedOutWorkspaces,
     alwaysShowDefaultBranchWorkspace: state.alwaysShowDefaultBranchWorkspace,
     visibleWorkspaceHostIds: state.visibleWorkspaceHostIds,
-    workspaceHostScope: state.workspaceHostScope
+    workspaceHostScope: state.workspaceHostScope,
+    hiddenProjectGroupIds: state.hiddenProjectGroupIds
   }
   return cachedSidebarFilterState
 }
@@ -99,6 +103,7 @@ export function getWindowSidebarFilters(
     ? {
         ...filterState,
         filterRepoIds: [],
+        hiddenProjectGroupIds: [],
         visibleWorkspaceHostIds: null,
         workspaceHostScope: 'all',
         hidePoppedOutWorkspaces: false,
@@ -122,6 +127,7 @@ export function sidebarHasActiveFilters(
   options?: { ignoreProjectAndHost?: boolean; ignorePoppedOut?: boolean }
 ): boolean {
   return (
+    (!options?.ignoreProjectAndHost && state.hiddenProjectGroupIds.length > 0) ||
     activeWorkspaceRowFilterKeys(sidebarWorkspaceRowFilters(state, options)).length > 0 ||
     (!options?.ignorePoppedOut && state.hidePoppedOutWorkspaces === true)
   )
@@ -138,6 +144,7 @@ export type SidebarFilterSetters = Pick<
   | 'setHideWorkspacesFromOtherDevices'
   | 'setFilterRepoIds'
   | 'setVisibleWorkspaceHostIds'
+  | 'setHiddenProjectGroupIds'
 > &
   Partial<Pick<AppState, 'setHidePoppedOutWorkspaces'>>
 
@@ -181,5 +188,8 @@ export function clearSidebarFilters(
   }
   if (!options?.ignorePoppedOut && state.hidePoppedOutWorkspaces === true) {
     store.setHidePoppedOutWorkspaces?.(false)
+  }
+  if (!options?.ignoreProjectAndHost && state.hiddenProjectGroupIds.length > 0) {
+    store.setHiddenProjectGroupIds([])
   }
 }
