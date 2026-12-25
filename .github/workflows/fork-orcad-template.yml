@@ -65,7 +65,8 @@ jobs:
             echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
             export PATH="$HOME/.cargo/bin:$PATH"
           fi
-          rustup target add "$(uname -m)-unknown-linux-musl"
+          # native/rust-toolchain.toml pins the version; rustup only sees it from there.
+          (cd native && rustup toolchain install && rustup target add "$(uname -m)-unknown-linux-musl")
       - name: Build and smoke the slot under the pinned Node
         run: |
           pnpm build:orcad-prebuilds
