@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from 'react'
+import { readPrefersReducedMotion } from '@/hooks/theme/usePrefersReducedMotion'
 
 const ARRIVE: KeyframeAnimationOptions = { duration: 200, easing: 'ease-out' }
 const REPLACE: KeyframeAnimationOptions = { duration: 120, easing: 'ease-out' }
@@ -50,11 +51,7 @@ export function useWorkerDockListMotion<List extends HTMLElement>({
       (item) => item.parentElement?.closest('[data-worker-dock-grow-list]') === list
     )
     last.current = { list, items }
-    if (
-      !before ||
-      items.every((item, at) => item === before[at]) ||
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
+    if (!before || items.every((item, at) => item === before[at]) || readPrefersReducedMotion()) {
       return
     }
     const known = new Set(before)
