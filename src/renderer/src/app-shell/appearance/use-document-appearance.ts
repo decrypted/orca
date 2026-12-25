@@ -8,7 +8,10 @@ import { rebuildAllTerminalWebglRenderers } from '@/lib/pane-manager/pane-manage
 import { applyThemeBackground } from './theme-background'
 import { syncRootCssNumber } from './root-css-number'
 import { syncThemeBackgroundVideo } from './theme-background-video'
-import { usePrefersReducedMotion } from '../../hooks/theme/usePrefersReducedMotion'
+import {
+  usePrefersReducedMotion,
+  useReduceMotionSetting
+} from '../../hooks/theme/usePrefersReducedMotion'
 import { useWindowActive } from '../../lib/window-activity/use-window-active'
 import { tolerantPluginThemeBackgroundRegistration } from '../../../../shared/plugins/artifacts/plugin-theme-background'
 import {
@@ -62,6 +65,7 @@ export function useDocumentAppearance(): void {
   const reduceEffects = useReduceVisualEffects(
     useAppStoreKey('settings', (settings) => settings?.reduceVisualEffects)
   )
+  useReduceMotionSetting(useAppStoreKey('settings', (settings) => settings?.reduceMotion))
   const surfaceOpacity = useAppStoreKey(
     'settings',
     (settings) => settings?.terminalBackgroundOpacity ?? 1
