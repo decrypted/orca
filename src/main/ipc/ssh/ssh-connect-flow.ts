@@ -49,16 +49,12 @@ import {
   isSshHostKeptForBridgedTerminals
 } from '../../ssh/host-server/ssh-host-server-status'
 import type { HostServerOnConnectResult } from '../../ssh/host-server/ssh-host-server-on-connect'
-import { clearSshCredentialDeclined } from '../../ssh/authentication/ssh-credential-decline'
 import {
   createSshUserDisconnectedError,
   isSshUserDisconnected
 } from '../../ssh/connection/ssh-user-disconnect'
-import {
-  isManagedServerRemovalHeld,
-  liftSshHostUserDisconnect,
-  resumeRuntimeEnvironmentStatus
-} from './ssh-host-user-disconnect'
+import { isManagedServerRemovalHeld } from './ssh-host-user-disconnect'
+import { asUserHostAction } from './remote-host-auto-connect-hold'
 
 /** Expose legacy-relay bridge hooks through this existing legacy-relay importer without widening the fence ratchet. */
 export function legacyRelayBridgeRecoveryHooks() {
@@ -87,24 +83,20 @@ export async function connectTarget(
     // Preserve disconnected status rather than publishing an unwanted failed connect.
     if (isSshUserDisconnected(targetId)) {
       const label = getSshTargetRegistryStore()?.getTarget(targetId)?.label ?? targetId
-      throw createSshUserDisconnectedError(label)
+      throw createSshUserDisconnectedError(label, targetId)
     }
     return admitConnect(targetId, true, options.quiet === true)
   }
-  clearSshCredentialDeclined(targetId)
-  // Only explicit user connects may lift the re-pair and crash-loop caps.
-  const managedEnvironmentId = getManagedOrcadFenceEnvironmentId(
-    getSshTargetRegistryStore()?.getTarget(targetId)
-  )
-  if (managedEnvironmentId) {
-    noteRuntimeEnvironmentConnectRequested(managedEnvironmentId)
-  }
-  const liftedEnvironments = await liftSshHostUserDisconnect(targetId)
-  try {
-    return await admitConnect(targetId)
-  } finally {
-    await resumeRuntimeEnvironmentStatus(liftedEnvironments)
-  }
+  return asUserHostAction(targetId, () => {
+    // Only explicit user connects may lift the re-pair and crash-loop caps.
+    const managedEnvironmentId = getManagedOrcadFenceEnvironmentId(
+      getSshTargetRegistryStore()?.getTarget(targetId)
+    )
+    if (managedEnvironmentId) {
+      noteRuntimeEnvironmentConnectRequested(managedEnvironmentId)
+    }
+    return admitConnect(targetId)
+  })
 }
 
 async function admitConnect(
@@ -123,6 +115,9 @@ async function admitConnect(
     // A user's connect joining a quiet retry makes it an ordinary connect (#29626).
     if (!quiet && existing.quiet) {
       existing.quiet.active = false
+    }
+    if (!automatic) {
+      existing.automatic = false
     }
     return existing.promise
   }
@@ -157,6 +152,7 @@ async function admitConnect(
   const attempt: ConnectAttempt = {
     authority: getSshProviderAuthority(targetId),
     promise,
+    automatic,
     ...(quietMode ? { quiet: quietMode } : {})
   }
   registered = attempt
