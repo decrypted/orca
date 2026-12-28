@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react'
+import { readPrefersReducedMotion } from '@/hooks/theme/usePrefersReducedMotion'
 import { forceLayoutReflow } from '@/lib/overlay-interaction/force-layout-reflow'
 import type { StatusBarUsageMode } from '#shared/status-bar/status-bar-usage-mode'
 import type { WaitingUsageRow } from './UsageRosterSkeleton'
@@ -71,7 +72,7 @@ export function useUsageRosterSwitch({
     if (
       from !== undefined &&
       from !== to &&
-      !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      !readPrefersReducedMotion()
     ) {
       body.style.height = `${from}px`
       forceLayoutReflow(body)

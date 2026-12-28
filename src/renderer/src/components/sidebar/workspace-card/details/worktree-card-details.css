@@ -114,3 +114,16 @@
     transition: opacity 150ms ease-out;
   }
 }
+
+/* The Reduce motion setting; this file is imported outside main.css, which owns motion-reduce. */
+:where(:root[data-reduce-motion]) {
+  [data-worktree-detail-actions],
+  [data-worktree-reference-content],
+  [data-worktree-port-address],
+  [data-worktree-port-feedback],
+  [data-worktree-card-line-activity] [data-agent-child-disclosure-button],
+  [data-worktree-card-line-activity] .compact-agent-summary-button-expanded,
+  [data-worktree-card-line-activity] .compact-agent-summary-button > svg {
+    transition: none !important;
+  }
+}

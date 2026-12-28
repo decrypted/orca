@@ -104,3 +104,17 @@
     color: var(--chat-foreground-strong);
   }
 }
+
+/* The Reduce motion setting; this file is imported outside main.css, which owns motion-reduce. */
+:where(:root[data-reduce-motion]) {
+  [data-effort-nudge] {
+    animation: none;
+  }
+  [data-effort-dust],
+  [data-effort-dial] > span:first-child {
+    display: none;
+  }
+  [data-effort-dial] > span {
+    animation: effort-tint 150ms ease-out;
+  }
+}
