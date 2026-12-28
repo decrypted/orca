@@ -118,7 +118,7 @@ export function createRuntimeEnvironmentStatusOwnerRegistry({
   function retireRuntimeEnvironmentStatusOwner(environmentId: string): void {
     const status = statusOwners.get(environmentId)
     statusOwners.delete(environmentId)
-    status?.owner.dispose()
+    status?.owner.dispose({ heldAtLaunch: isRuntimeEnvironmentHeldAtLaunch(environmentId) })
   }
 
   return {

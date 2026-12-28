@@ -13,10 +13,7 @@ import {
   isSshUserDisconnected,
   liftSshAutoConnectOffHolds
 } from '../connection/ssh-user-disconnect'
-import {
-  getSshTargetRegistryStore,
-  listRegisteredSshTargets
-} from '../targets/ssh-target-registry'
+import { getSshTargetRegistryStore, listRegisteredSshTargets } from '../targets/ssh-target-registry'
 import { isRuntimeOwnedSshTarget } from '../targets/ssh-target-runtime-ownership'
 import {
   clearRuntimeEnvironmentManualDisconnect,
