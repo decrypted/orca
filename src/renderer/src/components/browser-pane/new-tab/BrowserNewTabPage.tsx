@@ -23,7 +23,7 @@ import type { BrowserClientHostedCookieImportPage } from '../assemble-chrome/pro
 import { useWorktreeRuntimeTarget } from '@/runtime/rpc/targets/use-worktree-runtime-target'
 import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import { appStoreActions } from '@/store/actions'
-import { isPortDetectionEnabled } from '../../../../../shared/workspace/ports/port-detection-settings'
+import { isPortDetectionEnabled } from '#shared/workspace/ports/port-detection-settings'
 import { TurnOnPortDetectionButton } from '../../ports/TurnOnPortDetectionButton'
 
 const SUGGESTED_TILE_LIMIT = 8

@@ -22,7 +22,7 @@ import {
   PlainTerminalsProperty
 } from '../../threads/unified/UnifiedSidebarOptionItems'
 import { AgentModelProperty } from './worktree-card-option-items'
-import { isPortDetectionEnabled } from '../../../../../../shared/workspace/ports/port-detection-settings'
+import { isPortDetectionEnabled } from '#shared/workspace/ports/port-detection-settings'
 
 const TRACKERS = ['issue', 'linear-issue', 'jira-issue'] as const satisfies CardDisplayChoiceId[]
 const MORE_DETAILS = ['ports', 'host', 'automation', 'cli'] as const satisfies CardDisplayChoiceId[]

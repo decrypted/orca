@@ -16,7 +16,7 @@ import type {
   WorkspacePortPageProbeResult
 } from '#shared/workspace/ports/workspace-ports'
 import { appStoreActions } from '@/store/actions'
-import { isPortDetectionEnabled } from '../../../../../shared/workspace/ports/port-detection-settings'
+import { isPortDetectionEnabled } from '#shared/workspace/ports/port-detection-settings'
 
 export type BrowserNewTabServer = {
   port: WorkspacePort
