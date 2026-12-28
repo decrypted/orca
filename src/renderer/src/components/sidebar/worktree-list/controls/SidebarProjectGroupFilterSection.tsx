@@ -10,16 +10,16 @@ import {
   DropdownMenuSubTrigger
 } from '@/components/ui/dropdown-menu'
 import { useTranslate } from '@/i18n/use-translate'
-import type { ProjectGroup } from '../../../../../../shared/project/groups/project-group-types'
+import type { ProjectGroup } from '#shared/project/groups/project-group-types'
 import {
   toggleHiddenProjectGroupId,
   UNGROUPED_PROJECT_GROUP_FILTER_ID
-} from '../../../../../../shared/project/groups/project-group-filter'
-import { walkProjectGroupTree } from '../../../../../../shared/sidebar-list/sections/project-group-tree'
+} from '#shared/project/groups/project-group-filter'
+import { walkProjectGroupTree } from '#shared/sidebar-list/sections/project-group-tree'
 import {
   PROJECT_GROUP_FILTER_FIELDS,
   selectProjectGroupFilter
-} from './project-group-filter-selection'
+} from '@/lib/workspace/sidebar-visibility/project-group-filter-selection'
 
 type GroupRow = { group: ProjectGroup; depth: number }
 

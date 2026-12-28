@@ -39,7 +39,7 @@ import { KeepScreenOnMenuItem } from './KeepScreenOnMenuItem'
 import {
   readComputerAwakePowerPolicy,
   type ComputerAwakePause
-} from '../../../../shared/app-lifecycle/computer-awake-power-policy'
+} from '#shared/app-lifecycle/computer-awake-power-policy'
 import { STATUS_BAR_CONTEXT_MENU_EXEMPT_PROPS } from './composition/status-bar-context-menu-policy'
 import { appStoreActions } from '@/store/actions'
 import { getComputerAwakePowerControls, useComputerAwakeStatus } from './use-computer-awake-status'

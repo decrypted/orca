@@ -1,4 +1,3 @@
-import { ipcMain } from 'electron'
 import type { Store } from '../../persistence/loading-store/store'
 import type {
   WorkspacePortKillRequest,
@@ -11,17 +10,15 @@ import type {
 import {
   getCachedStoreWorkspacePortProbes,
   killWorkspacePort,
+  refuseWorkspacePortStop,
   scanWorkspacePortProbes
 } from '../../ports/workspace-port-ownership'
 import { skippedWorkspacePortScan } from '../../ports/local-workspace-port-scanner'
 import { probeWorkspacePortPage } from '../../ports/workspace-port-page-probe'
-import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
+import type { IpcHandleRegistrar } from '../lazy-ipc-group'
 import { portDetectionOffScan } from '../../ports/port-detection-off-scan'
 
-export function registerWorkspacePortIpcHandlers(
-  store: Store,
-  ipc: IpcHandleRegistrar = ipcMain
-): void {
+export function registerWorkspacePortIpcHandlers(store: Store, ipc: IpcHandleRegistrar): void {
   const inFlightScans = new Map<
     string,
     { result: Promise<WorkspacePortScanResult>; queued: boolean }
@@ -74,7 +71,7 @@ export function registerWorkspacePortIpcHandlers(
     async (_event, rawArgs?: unknown): Promise<WorkspacePortKillResult> => {
       const args = parseKillRequest(rawArgs)
       if (!args) {
-        return { ok: false, reason: 'Invalid process or port.' }
+        return refuseWorkspacePortStop('workspacePortInvalidTarget')
       }
       return killWorkspacePort(store, args)
     }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { ComputerAwakeStatus } from '../../../../shared/app-lifecycle/computer-awake-mode'
+import type { ComputerAwakeStatus } from '#shared/app-lifecycle/computer-awake-mode'
 
 const INACTIVE_STATUS: ComputerAwakeStatus = {
   mode: 'off',

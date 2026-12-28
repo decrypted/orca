@@ -4,7 +4,7 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
-import type { ProjectGroup } from '../../../../../../shared/project/groups/project-group-types'
+import type { ProjectGroup } from '#shared/project/groups/project-group-types'
 import { SidebarProjectGroupFilterSection } from './SidebarProjectGroupFilterSection'
 
 function group(

@@ -2,7 +2,7 @@ import { readdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { powerMonitor } from 'electron'
 import { runProcess } from '@orca/process-host'
-import type { PowerSupplyState } from '../../shared/app-lifecycle/computer-awake-power-policy'
+import type { PowerSupplyState } from '#shared/app-lifecycle/computer-awake-power-policy'
 
 export type PowerSupplyReader = {
   /** Linux reports no AC/battery events, so only there must a reader be polled to see unplugging;

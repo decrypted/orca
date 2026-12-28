@@ -1,9 +1,9 @@
 import { ipcMain } from 'electron'
 import type { IpcHandleRegistrar } from '../../lazy-ipc-handle-group'
-import type { OrcadManagedRuntimeStatus } from '../../../../shared/remote-runtime/orcad-lifecycle/orcad-managed-runtime'
+import type { OrcadManagedRuntimeStatus } from '#shared/remote-runtime/orcad-lifecycle/orcad-managed-runtime'
 import { createManagedOrcadEnvironment } from '../../../managed-server/lifecycle/orcad-runtime-deployment'
 import { getManagedOrcadRuntimeStatus } from '../../../managed-server/lifecycle/orcad-runtime-status'
-import { asUserHostAction } from '../../ssh/remote-host-auto-connect-hold'
+import { asUserHostAction } from '../../../ssh/application/remote-host-auto-connect-hold'
 
 export function registerOrcadRuntimeLifecycleHandlers(
   options: {

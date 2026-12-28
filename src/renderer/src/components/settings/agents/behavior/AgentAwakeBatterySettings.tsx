@@ -1,8 +1,8 @@
-import type { GlobalSettings } from '../../../../../../shared/settings/global-settings-types'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
 import {
   COMPUTER_AWAKE_BATTERY_FLOOR_CHOICES,
   readComputerAwakePowerPolicy
-} from '../../../../../../shared/app-lifecycle/computer-awake-power-policy'
+} from '#shared/app-lifecycle/computer-awake-power-policy'
 import {
   SettingsRow,
   SettingsSegmentedControl,

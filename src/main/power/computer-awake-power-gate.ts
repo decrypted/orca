@@ -4,7 +4,7 @@ import {
   type ComputerAwakePause,
   type ComputerAwakePowerPolicy,
   type PowerSupplyState
-} from '../../shared/app-lifecycle/computer-awake-power-policy'
+} from '#shared/app-lifecycle/computer-awake-power-policy'
 import type { PowerSupplyReader } from './power-supply-reader'
 
 const POWER_SUPPLY_POLL_MS = 60_000

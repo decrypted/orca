@@ -7,11 +7,14 @@ import { useAppStore } from '@/store'
 import { useAppStoreFields } from '@/store/use-app-store-keys'
 import { summarizeActiveWorkspaceFilters } from '../../../../../../shared/workspace-view/workspace-row-filters'
 import { isRepoHidden } from '../../../../../../shared/project/catalog/hidden-projects'
-import { selectSidebarFilterState, sidebarWorkspaceRowFilters } from './sidebar-filter-actions'
+import {
+  selectSidebarFilterState,
+  sidebarWorkspaceRowFilters
+} from '@/lib/workspace/sidebar-visibility/sidebar-filter-actions'
 import {
   PROJECT_GROUP_FILTER_FIELDS,
   selectProjectGroupFilter
-} from './project-group-filter-selection'
+} from '@/lib/workspace/sidebar-visibility/project-group-filter-selection'
 
 export function useWorkspaceOptionsFilterBadge(): {
   hasAnyFilter: boolean

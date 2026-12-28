@@ -1,5 +1,7 @@
-import type { GlobalSettings } from '../settings/global-settings-types'
-import type { ComputerAwakePause } from './computer-awake-power-policy'
+import type {
+  ComputerAwakeBatterySettings,
+  ComputerAwakePause
+} from './computer-awake-power-policy'
 
 export const COMPUTER_AWAKE_MODES = ['on', 'off', 'auto'] as const
 
@@ -15,15 +17,9 @@ export type ComputerAwakeTimer = {
 }
 
 /** Keep-awake options composed into GlobalSettings. */
-export type ComputerAwakePowerSettings = {
+export type ComputerAwakePowerSettings = ComputerAwakeBatterySettings & {
   /** Set only while On runs for a chosen number of hours; older builds just see On. */
   computerAwakeTimer?: ComputerAwakeTimer | null
-  /** Releases every awake block on battery power; absent reads as on. */
-  computerAwakeOnlyWhilePluggedIn?: boolean
-  /** With blocks allowed on battery, releases them below this charge; absent reads as 50 %. */
-  computerAwakeBatteryFloorPercent?: number
-  /** Linux only: off also takes logind's lid-switch inhibitor; absent reads as on. */
-  computerAwakeLidCloseSleeps?: boolean
 }
 
 export type ComputerAwakeStatus = {
@@ -42,10 +38,10 @@ export type ComputerAwakeSelection = {
   timer: ComputerAwakeTimer | null
 }
 
-type ComputerAwakeSettings = Pick<
-  GlobalSettings,
-  'keepComputerAwakeWhileAgentsRun' | 'computerAwakeMode' | 'computerAwakeTimer'
->
+type ComputerAwakeSettings = Pick<ComputerAwakePowerSettings, 'computerAwakeTimer'> & {
+  keepComputerAwakeWhileAgentsRun: boolean
+  computerAwakeMode?: ComputerAwakeMode
+}
 
 function isComputerAwakeMode(mode: unknown): mode is ComputerAwakeMode {
   return COMPUTER_AWAKE_MODES.some((candidate) => candidate === mode)

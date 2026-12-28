@@ -4,7 +4,7 @@ import { uiDateTimeFormat, uiNumberFormat } from '@/i18n/ui-intl-formatters'
 import type {
   ComputerAwakeMode,
   ComputerAwakeTimer
-} from '../../../../../../shared/app-lifecycle/computer-awake-mode'
+} from '#shared/app-lifecycle/computer-awake-mode'
 import { searchKeywords } from '../../search/settings-search-keywords'
 
 // Intl formatter caches key on option identity, so these must be module constants.

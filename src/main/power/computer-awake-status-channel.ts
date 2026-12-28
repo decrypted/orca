@@ -1,4 +1,4 @@
-import type { ComputerAwakeStatus } from '../../shared/app-lifecycle/computer-awake-mode'
+import type { ComputerAwakeStatus } from '#shared/app-lifecycle/computer-awake-mode'
 
 /** The last published Keep computer awake status and its listeners; an equal status is not sent again. */
 export class ComputerAwakeStatusChannel {

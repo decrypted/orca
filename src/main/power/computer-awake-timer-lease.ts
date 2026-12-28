@@ -1,7 +1,7 @@
 import type {
   ComputerAwakeMode,
   ComputerAwakeTimer
-} from '../../shared/app-lifecycle/computer-awake-mode'
+} from '#shared/app-lifecycle/computer-awake-mode'
 
 const MAX_TIMEOUT_MS = 2 ** 31 - 1
 

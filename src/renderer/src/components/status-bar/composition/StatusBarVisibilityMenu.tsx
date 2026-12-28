@@ -13,7 +13,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { StatusBarPluginsMenuItem } from './StatusBarPluginsMenuItem'
 import { statusBarVisibilityItems } from './status-bar-visibility-items'
 import type { StatusBarController } from './use-status-bar-controller'
-import { isPortDetectionEnabled } from '../../../../../shared/workspace/ports/port-detection-settings'
+import { isPortDetectionEnabled } from '#shared/workspace/ports/port-detection-settings'
 
 export function StatusBarVisibilityMenu({
   controller

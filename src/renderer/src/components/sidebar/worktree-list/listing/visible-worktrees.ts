@@ -1,5 +1,8 @@
-import { NO_PROJECT_GROUP_FILTER } from '../../../../../../shared/project/groups/project-group-filter'
-import { computeVisibleWorktrees, type VisibleWorktreeOptions } from './compute-visible-worktrees'
+import {
+  computeVisibleWorktrees,
+  type VisibleWorktreeOptions
+} from '@/lib/workspace/sidebar-visibility/compute-visible-worktrees'
+import { NO_PROJECT_GROUP_FILTER } from '#shared/project/groups/project-group-filter'
 
 import { getWorktreeHostIdentity } from '../../../../../../shared/worktree/host-qualified-identity'
 import type { Worktree } from '../../../../../../shared/worktree/types'
@@ -7,13 +10,13 @@ import {
   buildWorktreeComparator,
   sortWorktreesSmart
 } from '../../../../../../shared/sidebar-list/sorting/smart-sort'
-import { buildVisibleWorktreeOptionsFromState } from './visible-worktree-options-from-state'
+import { buildVisibleWorktreeOptionsFromState } from '@/lib/workspace/sidebar-visibility/visible-worktree-options-from-state'
 import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
 import { useAppStore } from '@/store'
 import { readRuntimeStatuses } from '@/store/slices/runtime-status/views/runtime-status-owner'
 import { getIndexedAllWorktrees } from '@/store/slices/worktrees/listing/worktree-catalog-index'
 import { withWorkspaceActivityStamps } from '@/store/slices/worktrees/session/workspace-activity-stamps'
-import { isRestoringWorktreeAwake } from './use-sleeping-sweep-retention'
+import { isRestoringWorktreeAwake } from '@/lib/workspace/sidebar-visibility/use-sleeping-sweep-retention'
 import { getIndexedRepoMap } from '@/store/repos/repository-catalog-index'
 import {
   readHiddenVmCheckouts,
@@ -50,7 +53,7 @@ import {
   getWindowSidebarFilters,
   selectSidebarFilterState,
   sidebarHasActiveFilters
-} from '../controls/sidebar-filter-actions'
+} from '@/lib/workspace/sidebar-visibility/sidebar-filter-actions'
 import { NO_HIDDEN_PROJECTS } from '../../../../../../shared/project/catalog/hidden-projects'
 import { forEachRenderedWorkspaceRow } from '../navigation/worktree-sidebar-row-preference'
 

@@ -1,4 +1,4 @@
-import type { VisibleWorktreeOptions } from './compute-visible-worktrees'
+import type { VisibleWorktreeOptions } from '@/lib/workspace/sidebar-visibility/compute-visible-worktrees'
 
 type VisibleProjectScope = Pick<
   VisibleWorktreeOptions,

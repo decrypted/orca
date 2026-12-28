@@ -1,9 +1,9 @@
-import type { GlobalSettings } from '../../shared/settings/global-settings-types'
-import { readComputerAwakeSelection } from '../../shared/app-lifecycle/computer-awake-mode'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
+import { readComputerAwakeSelection } from '#shared/app-lifecycle/computer-awake-mode'
 import {
   COMPUTER_AWAKE_POWER_SETTING_KEYS,
   readComputerAwakePowerPolicy
-} from '../../shared/app-lifecycle/computer-awake-power-policy'
+} from '#shared/app-lifecycle/computer-awake-power-policy'
 import type { AgentAwakeService } from './agent-awake-service'
 
 const COMPUTER_AWAKE_MODE_KEYS = [

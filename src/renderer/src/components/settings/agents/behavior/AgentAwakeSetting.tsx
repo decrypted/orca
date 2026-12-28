@@ -18,7 +18,7 @@ import {
 import { useTranslate } from '../../../../i18n/use-translate'
 import { useOrcaTeamFeatureBlocked } from '@/lib/orca-team-policy'
 import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../../../../shared/orca-profiles/orca-cloud-team-policy'
-import { readComputerAwakePowerPolicy } from '../../../../../../shared/app-lifecycle/computer-awake-power-policy'
+import { readComputerAwakePowerPolicy } from '#shared/app-lifecycle/computer-awake-power-policy'
 import { AgentAwakeBatterySettings } from './AgentAwakeBatterySettings'
 
 type AgentAwakeSettingProps = {

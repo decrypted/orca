@@ -4,7 +4,7 @@ import {
   type ComputerAwakeMode,
   type ComputerAwakeStatus,
   type ComputerAwakeTimer
-} from '../../shared/app-lifecycle/computer-awake-mode'
+} from '#shared/app-lifecycle/computer-awake-mode'
 import { ElectronAwakeBlocker } from './electron-awake-blocker'
 import { isOwnSleepLockObeyed } from './linux-sleep-lock-support'
 import { windowsNeedsScreenOn } from './windows-power-request'
@@ -26,7 +26,7 @@ import type {
 import type {
   ComputerAwakePause,
   ComputerAwakePowerPolicy
-} from '../../shared/app-lifecycle/computer-awake-power-policy'
+} from '#shared/app-lifecycle/computer-awake-power-policy'
 
 /** A pane working on a WSL host, stamped with this machine's receipt time, never the host's clock. */
 export type WslHostAwakeStatus = { paneKey: string; receivedAt: number; monitoring?: boolean }

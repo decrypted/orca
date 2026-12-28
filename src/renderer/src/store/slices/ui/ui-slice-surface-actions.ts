@@ -1,5 +1,5 @@
 import type { UISlice } from './ui-slice-contract'
-import { revokeCustomPetBlobUrl } from '../../../components/pet/pet-blob-cache'
+import { revokeCustomPetBlobUrl } from './pet-blob-cache'
 import { DEFAULT_PET_ID } from './pet-model-ids'
 import {
   PET_SIZE_DEFAULT,
@@ -7,7 +7,7 @@ import {
   PET_SIZE_MIN,
   type CustomPet
 } from '../../../../../shared/pets/pet-types'
-import { isPortDetectionEnabled } from '../../../../../shared/workspace/ports/port-detection-settings'
+import { isPortDetectionEnabled } from '#shared/workspace/ports/port-detection-settings'
 import { clampPetSize } from './ui-slice-hydration-sanitizers'
 import { readPersistedFloatingTerminalPanelViewState } from '@/store/workspaces/floating/floating-terminal-panel-view-state'
 import { MAIN_WINDOW_KEY } from '../../../../../shared/window-ownership/window-claims'

@@ -1,7 +1,7 @@
 import type {
   ComputerAwakeMode,
   ComputerAwakeTimer
-} from '../../shared/app-lifecycle/computer-awake-mode'
+} from '#shared/app-lifecycle/computer-awake-mode'
 import type { PowerSaveBlocker } from './electron-awake-blocker'
 import type { PowerSupplyReader } from './power-supply-reader'
 

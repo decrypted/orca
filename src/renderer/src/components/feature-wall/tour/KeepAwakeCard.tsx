@@ -12,7 +12,7 @@ import {
   computerAwakeSettingsForMode,
   normalizeComputerAwakeMode
 } from '../../../../../shared/app-lifecycle/computer-awake-mode'
-import { readComputerAwakePowerPolicy } from '../../../../../shared/app-lifecycle/computer-awake-power-policy'
+import { readComputerAwakePowerPolicy } from '#shared/app-lifecycle/computer-awake-power-policy'
 
 export function KeepAwakeCard(props: {
   settings: GlobalSettings

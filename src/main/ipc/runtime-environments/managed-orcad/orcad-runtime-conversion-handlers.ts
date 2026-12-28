@@ -3,12 +3,12 @@ import type { IpcHandleRegistrar } from '../../lazy-ipc-handle-group'
 import type {
   OrcadManagedConversionResult,
   OrcadManagedPendingMigrationRow
-} from '../../../../shared/remote-runtime/orcad-lifecycle/orcad-managed-runtime'
+} from '#shared/remote-runtime/orcad-lifecycle/orcad-managed-runtime'
 import { listPendingManagedOrcadMigrations } from '../../../managed-server/lifecycle/orcad-managed-migration-status'
 import { convertSshTargetToManagedOrcad } from '../../../managed-server/lifecycle/orcad-runtime-conversion'
 import { conversionCollaborators } from '../../../managed-server/lifecycle/orcad-runtime-conversion-wiring'
 import { requiredString } from './orcad-runtime-lifecycle-handlers'
-import { asUserHostAction } from '../../ssh/remote-host-auto-connect-hold'
+import { asUserHostAction } from '../../../ssh/application/remote-host-auto-connect-hold'
 
 export function registerOrcadRuntimeConversionHandlers(
   getUserDataPath: () => string,

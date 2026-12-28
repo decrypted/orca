@@ -1,11 +1,11 @@
 import {
   formatSshAutoConnectOffMessage,
   formatSshUserDisconnectedMessage
-} from '../../../shared/remote-runtime/ssh/ssh-user-disconnect-message'
+} from '#shared/remote-runtime/ssh/ssh-user-disconnect-message'
 import {
   getRuntimeSshAccess,
   type KnownRuntimeEnvironment
-} from '../../../shared/remote-runtime/host-catalog/runtime-environments'
+} from '#shared/remote-runtime/host-catalog/runtime-environments'
 
 /** Session-only disconnect blocks every background dial until explicit connect; restart clears both SSH and managed-server disconnects together. */
 const userDisconnectedTargets = new Set<string>()

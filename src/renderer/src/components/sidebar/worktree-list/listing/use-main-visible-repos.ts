@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { useAppStoreFields } from '@/store/use-app-store-keys'
 import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
-import { NO_PROJECT_GROUP_FILTER } from '../../../../../../shared/project/groups/project-group-filter'
+import { NO_PROJECT_GROUP_FILTER } from '#shared/project/groups/project-group-filter'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import { feedPendingCreations } from '../../../../../../shared/sidebar-list/feed/feed-pending-creations'
 import type { SidebarFeedDomains } from '../../../../../../shared/sidebar-list/feed/sidebar-feed-domains'
@@ -19,10 +19,10 @@ import type { WindowOwnershipLookup } from '../../../../../../shared/window-owne
 import {
   PROJECT_GROUP_FILTER_FIELDS,
   selectProjectGroupFilter
-} from '../controls/project-group-filter-selection'
+} from '@/lib/workspace/sidebar-visibility/project-group-filter-selection'
 import type { SidebarListModelArgs } from './sidebar-list-model'
 import type { SidebarWorktreeFilters } from './use-filters'
-import { useReusedArrayIdentity } from './use-reused-array-identity'
+import { useReusedArrayIdentity } from '@/lib/list-interaction/use-reused-array-identity'
 
 /** The projects planSidebarFeedRows will show; their external worktree cards are read before it. */
 export function useMainVisibleRepos(args: {

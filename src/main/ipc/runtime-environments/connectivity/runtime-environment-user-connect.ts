@@ -1,17 +1,17 @@
 import {
   getRuntimeSshAccess,
   type KnownRuntimeEnvironment
-} from '../../../../shared/remote-runtime/host-catalog/runtime-environments'
-import type { RuntimeRpcResponse } from '../../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
-import type { RuntimeStatus } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
+} from '#shared/remote-runtime/host-catalog/runtime-environments'
+import type { RuntimeRpcResponse } from '#shared/remote-runtime/rpc/runtime-rpc-envelope'
+import type { RuntimeStatus } from '#shared/remote-runtime/session-graph/runtime-session-contracts'
 import { clearSshCredentialDeclinedForEnvironment } from '../../../ssh/authentication/ssh-credential-decline'
-import { asUserConnect } from '../../ssh/remote-host-auto-connect-hold'
-import { liftSshUserDisconnectForEnvironment } from '../../ssh/ssh-host-user-disconnect'
-import { noteRuntimeEnvironmentConnectRequested } from '../pairing/runtime-environment-pairing-refusal-registry'
-import { clearRelayDialHolds } from '../connections/runtime-environment-relay-link'
-import { getRuntimeEnvironmentStatus } from '../status/runtime-environment-status-probe'
-import { connectThroughOwningService } from './runtime-environment-host-service-ops'
-import { clearRuntimeEnvironmentManualDisconnect } from './runtime-environment-manual-disconnect'
+import { asUserConnect } from '../../../ssh/application/remote-host-auto-connect-hold'
+import { liftSshUserDisconnectForEnvironment } from '../../../ssh/application/ssh-host-user-disconnect'
+import { noteRuntimeEnvironmentConnectRequested } from '../../../runtime/environments/pairing/runtime-environment-pairing-refusal-registry'
+import { clearRelayDialHolds } from '../../../runtime/environments/connections/runtime-environment-relay-link'
+import { getRuntimeEnvironmentStatus } from '../../../runtime/environments/status/runtime-environment-status-probe'
+import { connectThroughOwningService } from '../../../runtime/environments/connectivity/runtime-environment-host-service-ops'
+import { clearRuntimeEnvironmentManualDisconnect } from '../../../runtime/environments/connectivity/runtime-environment-manual-disconnect'
 
 /** A server's Connect lifts every hold on it and on the SSH host it is reached through, then dials. */
 export function connectRuntimeEnvironmentForUser(

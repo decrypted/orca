@@ -1,12 +1,12 @@
-import type { Repo } from '../../../../../../shared/repository/repo-types'
+import type { Repo } from '#shared/repository/repo-types'
 import {
   revealRepoInProjectFilter,
   type ProjectFilterRevealState
-} from '../../worktree-list/controls/project-filter-reveal'
+} from '@/lib/workspace/sidebar-visibility/project-filter-reveal'
 import {
   revealInSidebarProjectGroupFilter,
   type ProjectGroupFilterRevealState
-} from '../../worktree-list/controls/project-group-filter-selection'
+} from '@/lib/workspace/sidebar-visibility/project-group-filter-selection'
 
 type SidebarFilterRevealState = ProjectFilterRevealState & ProjectGroupFilterRevealState
 
