@@ -69,11 +69,7 @@ export function useUsageRosterSwitch({
     body.style.minHeight = ''
     const to = body.offsetHeight
     settledRef.current = { height: to, mode }
-    if (
-      from !== undefined &&
-      from !== to &&
-      !readPrefersReducedMotion()
-    ) {
+    if (from !== undefined && from !== to && !readPrefersReducedMotion()) {
       body.style.height = `${from}px`
       forceLayoutReflow(body)
       body.style.transition = GLIDE

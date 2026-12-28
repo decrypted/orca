@@ -4,7 +4,7 @@ import {
   monacoTypographyOptions,
   type MonacoTypographyOptions
 } from '@/lib/editor/appearance/editor-typography'
-import type { EditorTypography } from '../../../../../shared/editor/editor-typography'
+import type { EditorTypography } from '#shared/editor/editor-typography'
 
 type MonacoDisplayOptions = MonacoTypographyOptions & { smoothScrolling: boolean }
 
