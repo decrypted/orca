@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useRuntimeEnvironmentCapability } from '@/runtime/rpc/compatibility/use-runtime-environment-capability'
-import { NETWORK_PORT_FORWARD_RUNTIME_CAPABILITY } from '../../../../../shared/remote-runtime/protocol/workspace-ports-runtime-capabilities'
+import { NETWORK_PORT_FORWARD_RUNTIME_CAPABILITY } from '#shared/remote-runtime/protocol/workspace-ports-runtime-capabilities'
 import { PortDetectionOffNotice } from './port-detection-off-notice'
 import { portForwardOwnerKey, type PortForwardOwner } from './port-forward-owner'
 import { SshForwardedPortsSection } from './ssh-forwarded-ports-section'

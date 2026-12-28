@@ -1,8 +1,8 @@
-import type { WorkspacePortScanResult } from '../../shared/workspace/ports/workspace-ports'
+import type { WorkspacePortScanResult } from '#shared/workspace/ports/workspace-ports'
 import {
   isPortDetectionEnabled,
   type PortDetectionSettings
-} from '../../shared/workspace/ports/port-detection-settings'
+} from '#shared/workspace/ports/port-detection-settings'
 import { makeUnavailableWorkspacePortScan } from './local-workspace-port-scan-state'
 
 // Why English: runtime RPC must stay Electron-free, and main-process i18n loads through Electron.

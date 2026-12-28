@@ -12,7 +12,7 @@ import { useBotsEnabled, useHasListedBot, useHasSyncedConnectorBot } from '../li
 import { isPairedWebClientWindow } from './chrome/desktop-window-chrome'
 import { RightSidebarBotBadgeSource } from '../components/right-sidebar/activity-bar/right-sidebar-bot-badge-source-lazy'
 import { appStoreActions } from '@/store/actions'
-import { isPortDetectionEnabled } from '../../../shared/workspace/ports/port-detection-settings'
+import { isPortDetectionEnabled } from '#shared/workspace/ports/port-detection-settings'
 
 const DashboardPopoutBridge = lazy(
   () => import('../components/dashboard/popout-bridge/DashboardPopoutBridge')
