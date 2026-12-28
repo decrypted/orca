@@ -23,7 +23,7 @@ import {
 } from '../../startup/startup-diagnostics'
 import { recoverFromDegradedStartup } from '../../startup/startup-degraded-recovery'
 import { restoreSshConnectionsForStartup } from '../../startup/startup-ssh-connection-restore'
-import { isRemoteHostAutoConnectEnabled } from '../../../../shared/remote-runtime/ssh/remote-host-auto-connect-settings'
+import { isRemoteHostAutoConnectEnabled } from '#shared/remote-runtime/ssh/remote-host-auto-connect-settings'
 import { collectActiveWorkspaceSshTargetIds } from '../../startup/active-workspace-ssh-targets'
 import { publishTerminalViewAttributesAtAppStart } from '../../components/terminal-pane/appearance/terminal-view-attributes-startup'
 import { getSystemPrefersDark } from '../../lib/terminal/appearance/terminal-theme'
