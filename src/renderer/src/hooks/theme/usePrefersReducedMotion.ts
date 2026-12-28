@@ -1,5 +1,5 @@
 import { useLayoutEffect, useSyncExternalStore } from 'react'
-import type { ReduceMotionPreference } from '../../../../shared/accessibility/reduce-motion-settings'
+import type { ReduceMotionPreference } from '#shared/accessibility/reduce-motion-settings'
 
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
 
