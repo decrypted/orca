@@ -23,7 +23,7 @@ import {
   isRuntimeEnvironmentManuallyDisconnected,
   runtimeEnvironmentManualDisconnectReason
 } from '../../runtime/environments/connectivity/runtime-environment-manual-disconnect'
-import { quitTeardownStartGate } from '../../startup/quit/quit-teardown-start-gate'
+import { quitTeardownStartGate } from '../../host/quit-teardown-start-gate'
 import { isUserConnectInFlight } from '../connection/ssh-connect-attempt-registry'
 import {
   disconnectRuntimeEnvironmentForUser,
