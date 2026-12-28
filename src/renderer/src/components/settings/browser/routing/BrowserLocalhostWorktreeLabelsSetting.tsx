@@ -1,5 +1,5 @@
 import type { GlobalSettings } from '../../../../../../shared/settings/global-settings-types'
-import { isPortDetectionEnabled } from '../../../../../../shared/workspace/ports/port-detection-settings'
+import { isPortDetectionEnabled } from '#shared/workspace/ports/port-detection-settings'
 import { useTranslate } from '@/i18n/use-translate'
 import { SearchableSetting } from '../../section-layout/SearchableSetting'
 import { SettingsSwitchRow } from '../../form-controls/SettingsFormControls'

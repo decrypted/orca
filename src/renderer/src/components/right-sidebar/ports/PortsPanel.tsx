@@ -8,7 +8,7 @@ import { LocalWorkspacePortsPanel } from './local-workspace-ports-panel'
 import { SshPortsPanel } from './ssh-ports-panel'
 import { HostScopedPortsPanel } from './host-scoped-ports-panel'
 import { PortDetectionOffPanel } from './port-detection-off-panel'
-import { isPortDetectionEnabled } from '../../../../../shared/workspace/ports/port-detection-settings'
+import { isPortDetectionEnabled } from '#shared/workspace/ports/port-detection-settings'
 import {
   getPortsPanelOwnerKey,
   portsPanelForwardEnvironmentId,
