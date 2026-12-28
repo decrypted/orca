@@ -1,7 +1,7 @@
 import type React from 'react'
 import type { GlobalSettings } from '#shared/settings/global-settings-types'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import { isPortDetectionEnabled } from '../../../../../../shared/workspace/ports/port-detection-settings'
+import { isPortDetectionEnabled } from '#shared/workspace/ports/port-detection-settings'
 import { matchesSettingsSearch } from '../../search/settings-search'
 import { SearchableSetting } from '../../section-layout/SearchableSetting'
 import { SettingsGroup } from '../../section-layout/SettingsGroup'
