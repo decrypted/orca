@@ -1,3 +1,4 @@
+import { REMOTE_HOST_AUTO_CONNECT_OFF_REASON } from '#shared/remote-runtime/ssh/remote-host-auto-connect-settings'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -116,6 +117,7 @@ it('keeps the saved tabs of a server held at launch until the user disconnects i
     layouts.attachTransport(createRemoteServerLayoutTransport(() => profile))
     await holdLaunchReconnectOptOuts(
       [{ id: 'ssh-1', label: 'Box', reconnectOnLaunch: false }],
+      { autoConnect: true },
       profile
     )
     await createSavedRuntimeEnvironmentStatusActivator(
@@ -135,10 +137,18 @@ it('keeps the saved tabs of a server held at launch until the user disconnects i
     })
     expect(savedServers()).toEqual(kept)
 
-    await disconnectRuntimeEnvironmentForUser(optedOut.id, {
+    const runtimeLayer = {
       userDataPath: profile,
       invalidateTransport: retireRuntimeEnvironmentStatusOwner
-    })
+    }
+    await disconnectRuntimeEnvironmentForUser(
+      optedOut.id,
+      runtimeLayer,
+      REMOTE_HOST_AUTO_CONNECT_OFF_REASON
+    )
+    expect(savedServers()).toEqual(kept)
+
+    await disconnectRuntimeEnvironmentForUser(optedOut.id, runtimeLayer)
     expect(savedServers()).toEqual([])
   } finally {
     clearRuntimeEnvironmentManualDisconnect(optedOut.id)

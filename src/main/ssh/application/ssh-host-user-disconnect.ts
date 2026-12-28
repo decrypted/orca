@@ -52,9 +52,14 @@ async function environmentsReachedThrough(
 export async function disconnectRuntimeEnvironmentForUser(
   environmentId: string,
   { userDataPath, invalidateTransport }: RuntimeLayer,
-  reason?: string
+  holdReason?: string
 ): Promise<void> {
-  markRuntimeEnvironmentManuallyDisconnected(environmentId, reason)
+  if (holdReason === undefined) {
+    markRuntimeEnvironmentManuallyDisconnected(environmentId)
+  } else {
+    // The setting holds this server, not the user, so its saved tabs must survive.
+    holdRuntimeEnvironmentAtLaunch(environmentId, holdReason)
+  }
   // A teammate view on this server holds a connection of its own.
   for (const id of [environmentId, ...pairedTeammateViewsOn(environmentId)]) {
     void invalidateTransport(id)
