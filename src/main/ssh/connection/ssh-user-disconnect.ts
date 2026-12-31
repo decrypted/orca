@@ -1,3 +1,4 @@
+import { sshHoldsChanged } from '../application/ssh-holds-changed'
 import {
   formatSshAutoConnectOffMessage,
   formatSshUserDisconnectedMessage
@@ -14,10 +15,19 @@ const userDisconnectCounts = new Map<string, number>()
 /** Holds the auto-connect setting made, not the user; turning it back on lifts only these. */
 const autoConnectOffTargets = new Set<string>()
 
+export function disconnectedSshTargets(): string[] {
+  return [...userDisconnectedTargets]
+}
+
+export function autoConnectOffSshTargets(): string[] {
+  return [...autoConnectOffTargets]
+}
+
 export function recordSshUserDisconnected(targetId: string): void {
   autoConnectOffTargets.delete(targetId)
   userDisconnectedTargets.add(targetId)
   userDisconnectCounts.set(targetId, (userDisconnectCounts.get(targetId) ?? 0) + 1)
+  sshHoldsChanged()
 }
 
 /** Work started before a Disconnect compares this count rather than the hold, which a connect in
@@ -37,18 +47,22 @@ export function holdSshTargetForAutoConnectOff(targetId: string): boolean {
   }
   userDisconnectedTargets.add(targetId)
   autoConnectOffTargets.add(targetId)
+  sshHoldsChanged()
   return true
 }
 
 export function liftSshAutoConnectOffHolds(): void {
   autoConnectOffTargets.forEach((targetId) => userDisconnectedTargets.delete(targetId))
   autoConnectOffTargets.clear()
+  sshHoldsChanged()
 }
 
 /** Only an explicit user connect may lift it. */
 export function clearSshUserDisconnected(targetId: string): void {
-  userDisconnectedTargets.delete(targetId)
   autoConnectOffTargets.delete(targetId)
+  if (userDisconnectedTargets.delete(targetId)) {
+    sshHoldsChanged()
+  }
 }
 
 /** An explicit connect to a server reached over SSH is a connect of that SSH host too. */

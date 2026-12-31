@@ -23,6 +23,7 @@ export function StatusBarVisibilityMenu({
   const t = useTranslate()
   const {
     detectedAgentIds,
+    disabledTuiAgents,
     menuOpen,
     menuPoint,
     ownerUsage,
@@ -47,7 +48,7 @@ export function StatusBarVisibilityMenu({
         />
       </DropdownMenuTrigger>
       <DropdownMenuContent className="min-w-0 w-fit" sideOffset={0} align="start">
-        {statusBarVisibilityItems(t, detectedAgentIds, ownerUsage.rateLimits)
+        {statusBarVisibilityItems(t, detectedAgentIds, ownerUsage.rateLimits, disabledTuiAgents)
           .filter(({ id }) => id !== 'ports' || portDetectionEnabled)
           .map(({ id, icon, label, feature }) => (
             <DropdownMenuCheckboxItem

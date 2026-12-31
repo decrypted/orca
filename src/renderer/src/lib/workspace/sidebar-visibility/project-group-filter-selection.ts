@@ -4,7 +4,9 @@ import {
   revealRepoInProjectGroupFilter,
   type ProjectGroupFilter
 } from '#shared/project/groups/project-group-filter'
+import { projectGroupIdFromRepoId } from '#shared/folder-workspaces/folder-workspace-worktree'
 import type { Repo } from '#shared/repository/repo-types'
+import type { Worktree } from '#shared/worktree/types'
 
 export const PROJECT_GROUP_FILTER_FIELDS = ['projectGroups', 'hiddenProjectGroupIds'] as const
 
@@ -27,6 +29,20 @@ export function selectProjectGroupFilter(state: ProjectGroupFilterInputs): Proje
   lastHiddenIds = state.hiddenProjectGroupIds
   lastFilter = resolveProjectGroupFilter(state.projectGroups, state.hiddenProjectGroupIds)
   return lastFilter
+}
+
+/** A folder workspace belongs to the group its repo id names; a checkout, to its project's. */
+export function isInHiddenProjectGroup(
+  filter: ProjectGroupFilter,
+  { worktree, repo }: { worktree: Pick<Worktree, 'repoId'>; repo: Repo | null }
+): boolean {
+  if (!filter.active) {
+    return false
+  }
+  const folderGroupId = projectGroupIdFromRepoId(worktree.repoId)
+  return folderGroupId === null
+    ? repo !== null && filter.isRepoHidden(repo)
+    : filter.isGroupHidden(folderGroupId)
 }
 
 export type ProjectGroupFilterRevealState = ProjectGroupFilterInputs &

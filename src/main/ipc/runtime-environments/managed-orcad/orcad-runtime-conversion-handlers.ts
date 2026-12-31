@@ -1,4 +1,3 @@
-import { ipcMain } from 'electron'
 import type { IpcHandleRegistrar } from '../../lazy-ipc-handle-group'
 import type {
   OrcadManagedConversionResult,
@@ -12,7 +11,7 @@ import { asUserHostAction } from '../../../ssh/application/remote-host-auto-conn
 
 export function registerOrcadRuntimeConversionHandlers(
   getUserDataPath: () => string,
-  ipc: IpcHandleRegistrar = ipcMain
+  ipc: IpcHandleRegistrar
 ): void {
   ipc.handle(
     'runtimeEnvironments:convertSshHostToManagedOrcad',

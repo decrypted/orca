@@ -9,7 +9,7 @@ import { asUserConnect } from '../../../ssh/application/remote-host-auto-connect
 import { liftSshUserDisconnectForEnvironment } from '../../../ssh/application/ssh-host-user-disconnect'
 import { noteRuntimeEnvironmentConnectRequested } from '../../../runtime/environments/pairing/runtime-environment-pairing-refusal-registry'
 import { clearRelayDialHolds } from '../../../runtime/environments/connections/runtime-environment-relay-link'
-import { getRuntimeEnvironmentStatus } from '../../../runtime/environments/status/runtime-environment-status-probe'
+import { connectRuntimeEnvironmentStatus } from '../../../runtime/environments/connectivity/runtime-environment-connect-status'
 import { connectThroughOwningService } from '../../../runtime/environments/connectivity/runtime-environment-host-service-ops'
 import { clearRuntimeEnvironmentManualDisconnect } from '../../../runtime/environments/connectivity/runtime-environment-manual-disconnect'
 
@@ -26,8 +26,6 @@ export function connectRuntimeEnvironmentForUser(
     clearSshCredentialDeclinedForEnvironment(environment)
     await liftSshUserDisconnectForEnvironment(environment)
     await connectThroughOwningService(environment)
-    return getRuntimeEnvironmentStatus(userDataPath, environment.id, timeoutMs, {
-      reconnect: true
-    })
+    return connectRuntimeEnvironmentStatus(userDataPath, environment, timeoutMs)
   })
 }

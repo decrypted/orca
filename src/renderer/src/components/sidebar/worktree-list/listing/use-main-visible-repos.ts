@@ -1,21 +1,21 @@
 import { useMemo } from 'react'
 import { useAppStoreFields } from '@/store/use-app-store-keys'
-import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
+import type { ExecutionHostId } from '#shared/execution-host/execution-host'
 import { NO_PROJECT_GROUP_FILTER } from '#shared/project/groups/project-group-filter'
-import type { Repo } from '../../../../../../shared/repository/repo-types'
-import { feedPendingCreations } from '../../../../../../shared/sidebar-list/feed/feed-pending-creations'
-import type { SidebarFeedDomains } from '../../../../../../shared/sidebar-list/feed/sidebar-feed-domains'
+import type { Repo } from '#shared/repository/repo-types'
+import { feedPendingCreations } from '#shared/sidebar-list/feed/feed-pending-creations'
+import type { SidebarFeedDomains } from '#shared/sidebar-list/feed/sidebar-feed-domains'
 import {
   feedWorktreeHostId,
   type SidebarFeedIndex
-} from '../../../../../../shared/sidebar-list/feed/sidebar-feed-index'
+} from '#shared/sidebar-list/feed/sidebar-feed-index'
 import {
   filterReposForVisibleHosts,
   getVisibleSidebarHostIdSet
-} from '../../../../../../shared/sidebar-list/hosts/host-filtering'
-import { withoutBotListedWorktrees } from '../../../../../../shared/sidebar-list/selection/visible-worktrees'
-import { withoutPoppedOutRepos } from '../../../../../../shared/sidebar-list/windows/popped-out-workspace-filter'
-import type { WindowOwnershipLookup } from '../../../../../../shared/window-ownership/window-ownership-lookup'
+} from '#shared/sidebar-list/hosts/host-filtering'
+import { withoutBotListedWorktrees } from '#shared/sidebar-list/selection/visible-worktrees'
+import { withoutPoppedOutRepos } from '#shared/sidebar-list/windows/popped-out-workspace-filter'
+import type { WindowOwnershipLookup } from '#shared/window-ownership/window-ownership-lookup'
 import {
   PROJECT_GROUP_FILTER_FIELDS,
   selectProjectGroupFilter

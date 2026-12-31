@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react'
+import React, { useMemo, type ReactNode } from 'react'
 import { Folder, FolderOpen } from 'lucide-react'
 import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import { appStoreActions } from '@/store/actions'
@@ -10,6 +10,7 @@ import {
   DropdownMenuSubTrigger
 } from '@/components/ui/dropdown-menu'
 import { useTranslate } from '@/i18n/use-translate'
+import { optionRowClass, OptionRowValue } from './OptionRowValue'
 import type { ProjectGroup } from '#shared/project/groups/project-group-types'
 import {
   toggleHiddenProjectGroupId,
@@ -54,8 +55,10 @@ function useProjectGroupRows(): GroupRow[] {
 }
 
 export function SidebarProjectGroupFilterSection({
+  icon,
   preserveWorkspaceBoardOpen = false
 }: {
+  icon?: ReactNode
   preserveWorkspaceBoardOpen?: boolean
 }): React.JSX.Element | null {
   const t = useTranslate()
@@ -95,16 +98,15 @@ export function SidebarProjectGroupFilterSection({
   return (
     <DropdownMenuSub>
       <DropdownMenuSubTrigger>
-        <span className="flex flex-1 items-center justify-between gap-3">
+        {icon}
+        <span className={optionRowClass(icon, true)}>
           <span>
             {t(
               'auto.components.sidebar.SidebarProjectGroupFilterSection.projectGroups',
               'Project groups'
             )}
           </span>
-          <span className="min-w-0 truncate text-2xs font-medium text-muted-foreground">
-            {visibilityLabel}
-          </span>
+          <OptionRowValue truncate>{visibilityLabel}</OptionRowValue>
         </span>
       </DropdownMenuSubTrigger>
       <DropdownMenuSubContent

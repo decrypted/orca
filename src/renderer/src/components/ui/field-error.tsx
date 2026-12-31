@@ -1,5 +1,9 @@
-import { useId, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useState } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
+import { CollapsePresence } from './collapse'
+import { readPrefersReducedMotion } from '@/hooks/theme/usePrefersReducedMotion'
+
+const FIELD_ERROR_CLOSE_MS = 200
 
 export function useSubmitAttempt(
   open = true
@@ -17,12 +21,51 @@ export function useFieldError(
 ) {
   const id = useId()
   const t = useTranslate()
+  const message = error
+    ? error === true
+      ? t('forms.required', 'This field is required.')
+      : error
+    : null
+  const open = Boolean(message)
+  const [present, setPresent] = useState(open)
+  const [expanded, setExpanded] = useState(open)
+
+  if (open && !present) {
+    setPresent(true)
+  }
+  if (!open && expanded) {
+    setExpanded(false)
+  }
+
+  // Mount closed first so Radix Collapsible runs its open animation instead of suppressing mount animation.
+  useLayoutEffect(() => {
+    if (open && present && !expanded) {
+      setExpanded(true)
+    }
+  }, [open, present, expanded])
+
+  // Unmount once closed so idle fields never add empty nodes to space-y-* or flex-gap containers.
+  useEffect(() => {
+    if (open || !present) {
+      return
+    }
+    const timer = window.setTimeout(
+      () => setPresent(false),
+      readPrefersReducedMotion() ? 0 : FIELD_ERROR_CLOSE_MS
+    )
+    return () => window.clearTimeout(timer)
+  }, [open, present])
+
   return {
-    props: error ? ({ 'aria-invalid': true, 'aria-describedby': id } as const) : {},
-    hint: error ? (
-      <p id={id} role="alert" className={className}>
-        {error === true ? t('forms.required', 'This field is required.') : error}
-      </p>
+    props: open ? ({ 'aria-invalid': true, 'aria-describedby': id } as const) : {},
+    hint: present ? (
+      <CollapsePresence value={expanded ? message : null}>
+        {(shown) => (
+          <p id={id} role="alert" className={className}>
+            {shown}
+          </p>
+        )}
+      </CollapsePresence>
     ) : null
   }
 }

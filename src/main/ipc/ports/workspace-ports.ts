@@ -6,7 +6,7 @@ import type {
   WorkspacePortPageProbeResult,
   WorkspacePortScanRequest,
   WorkspacePortScanResult
-} from '../../../shared/workspace/ports/workspace-ports'
+} from '#shared/workspace/ports/workspace-ports'
 import {
   getCachedStoreWorkspacePortProbes,
   killWorkspacePort,
@@ -18,7 +18,11 @@ import { probeWorkspacePortPage } from '../../ports/workspace-port-page-probe'
 import type { IpcHandleRegistrar } from '../lazy-ipc-group'
 import { portDetectionOffScan } from '../../ports/port-detection-off-scan'
 
-export function registerWorkspacePortIpcHandlers(store: Store, ipc: IpcHandleRegistrar): void {
+export function registerWorkspacePortIpcHandlers(
+  store: Store,
+  ipc: IpcHandleRegistrar,
+  protectedPids?: readonly number[]
+): void {
   const inFlightScans = new Map<
     string,
     { result: Promise<WorkspacePortScanResult>; queued: boolean }
@@ -73,7 +77,7 @@ export function registerWorkspacePortIpcHandlers(store: Store, ipc: IpcHandleReg
       if (!args) {
         return refuseWorkspacePortStop('workspacePortInvalidTarget')
       }
-      return killWorkspacePort(store, args)
+      return killWorkspacePort(store, args, undefined, protectedPids)
     }
   )
 
