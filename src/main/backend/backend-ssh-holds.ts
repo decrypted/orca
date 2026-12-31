@@ -13,7 +13,9 @@ import {
   recordSshSignInAwaited
 } from '../ssh/authentication/ssh-credential-decline'
 import {
+  autoConnectOffSshTargets,
   disconnectedSshTargets,
+  holdSshTargetForAutoConnectOff,
   recordSshUserDisconnected
 } from '../ssh/connection/ssh-user-disconnect'
 
@@ -21,6 +23,7 @@ const holds = lazyZodSchema(() => {
   const id = z.string().min(1)
   return z.object({
     disconnected: z.array(id),
+    autoConnectOff: z.array(id).default([]),
     servers: z.array(z.object({ id, reason: z.string(), launch: z.boolean() })),
     declined: z.array(z.object({ id, awaitingSignIn: z.boolean() }))
   })
@@ -35,8 +38,14 @@ export function restoreBackendSshHolds(value: unknown): void {
   if (!result.success) {
     return
   }
+  const autoConnectOff = new Set(result.data.autoConnectOff)
   for (const targetId of result.data.disconnected) {
-    recordSshUserDisconnected(targetId)
+    // Restored as a Disconnect, turning automatic connects back on would never lift it.
+    if (autoConnectOff.has(targetId)) {
+      holdSshTargetForAutoConnectOff(targetId)
+    } else {
+      recordSshUserDisconnected(targetId)
+    }
   }
   for (const server of result.data.servers) {
     if (server.launch) {
@@ -64,6 +73,7 @@ export function publishBackendSshHolds(
   const publish = (): void =>
     send({
       disconnected: disconnectedSshTargets(),
+      autoConnectOff: autoConnectOffSshTargets(),
       servers: heldRuntimeEnvironments(),
       declined: declinedSshSignIns()
     })
