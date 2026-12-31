@@ -133,11 +133,7 @@ function ImportView({ step, children }: { step: string; children: React.ReactNod
       return
     }
     focusStep(content)
-    if (
-      step === 'results' ||
-      step === 'running' ||
-      readPrefersReducedMotion()
-    ) {
+    if (step === 'results' || step === 'running' || readPrefersReducedMotion()) {
       return
     }
     const back =
