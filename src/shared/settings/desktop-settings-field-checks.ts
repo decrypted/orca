@@ -370,6 +370,7 @@ export const DESK_CHECKS = {
   leftSidebarTintColor: (v) => typeof v === 'string' && HEX_COLOR_RE.test(v.trim()),
   appIcon: V.isOneOf([...APP_ICON_OPTIONS.map((o) => o.id), CUSTOM_APP_ICON_ID]),
   localWindowsRuntimeDefault: or(spec('kind:=windows-host'), spec('kind:=wsl distro:ns')),
+  reduceMotion: V.isOneOf(['system', 'always']),
   promptCacheTtlMs: or(lit(300_000), lit(3_600_000)),
   sidebarSectionsIntro: or(
     V.isOneOf(words('new ready dismissed preview restore restore-without-bots')),
