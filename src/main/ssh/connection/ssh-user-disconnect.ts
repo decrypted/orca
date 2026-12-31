@@ -19,6 +19,10 @@ export function disconnectedSshTargets(): string[] {
   return [...userDisconnectedTargets]
 }
 
+export function autoConnectOffSshTargets(): string[] {
+  return [...autoConnectOffTargets]
+}
+
 export function recordSshUserDisconnected(targetId: string): void {
   autoConnectOffTargets.delete(targetId)
   userDisconnectedTargets.add(targetId)
