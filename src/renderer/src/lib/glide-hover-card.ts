@@ -1,3 +1,5 @@
+import { readPrefersReducedMotion } from '@/hooks/theme/usePrefersReducedMotion'
+
 const GLIDE_ID = 'hover-card-glide'
 const GLIDE_MS = 150
 
@@ -15,7 +17,7 @@ export function glideHoverCard(previous: HTMLElement | null, next: HTMLElement |
     previous.dataset.state !== 'closed' ||
     !next?.parentElement ||
     previous.dataset.side !== next.dataset.side ||
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    readPrefersReducedMotion()
   ) {
     return
   }

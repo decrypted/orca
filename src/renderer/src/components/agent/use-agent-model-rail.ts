@@ -3,6 +3,7 @@ import { useLatestHandler } from '@/lib/use-latest-handler'
 import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 import type { AgentPickerChoice } from './agent-picker-search-rows'
 import { movesHighlight } from './use-picker-highlight'
+import { motionSafeScrollBehavior } from '@/hooks/theme/usePrefersReducedMotion'
 
 /** A place in the list the rail scrolls to: a group, or an agent that is one row. */
 export type AgentModelJump = {
@@ -163,7 +164,7 @@ export function useAgentModelRail({
       setActive(jump.key)
       scroller.scrollTo({
         top: jumpTop(scroller, jump),
-        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+        behavior: motionSafeScrollBehavior()
       })
     },
     /** Keeps the rail out while the pointer is on it, though a jump reaches the top. */

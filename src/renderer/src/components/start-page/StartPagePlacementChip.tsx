@@ -24,6 +24,7 @@ import {
   type ChatStart
 } from './StartPageDefaultPlaceQuestion'
 import { StartPageOptionsPanel } from './StartPageOptionsPanel'
+import { readPrefersReducedMotion } from '@/hooks/theme/usePrefersReducedMotion'
 
 type Page = 'menu' | 'options'
 
@@ -85,7 +86,7 @@ export function StartPagePlacementChip({
     }
     popover.style.minHeight = ''
     popover.querySelector<HTMLElement>(FIRST_FIELD[page])?.focus({ preventScroll: true })
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (!readPrefersReducedMotion()) {
       popover.animate(
         [
           // react-doctor-disable-next-line react-doctor/no-layout-property-animation -- one 200ms resize per click, on a small popover.

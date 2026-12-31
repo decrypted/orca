@@ -168,3 +168,6 @@
     display: none;
   }
 }
+:where(:root[data-reduce-motion]) .sweep-band {
+  display: none;
+}

@@ -4,6 +4,7 @@ import { useEffectEvent, useLayoutEffect, useMemo, useRef } from 'react'
 import { nativeChatSlotIndexOf } from '../../conversation/slots/native-chat-transcript-slot-selection'
 import type { NativeChatTranscriptSlot } from '../../conversation/slots/native-chat-transcript-slots'
 import { botUpdateMemberIds } from '../../conversation/slots/native-chat-bot-chat-folds'
+import { readPrefersReducedMotion } from '@/hooks/theme/usePrefersReducedMotion'
 
 export type NativeChatRailJump = {
   messageId: string
@@ -34,7 +35,7 @@ function highlightRailMessage(root: HTMLElement, selector: string): () => void {
       row.querySelector<HTMLElement>('[data-native-chat-user-bubble]') ??
       row.querySelector('[data-bot-needs-you]')?.parentElement ??
       row
-    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    const reduced = readPrefersReducedMotion()
     const ring = { outline: '2px solid var(--color-theme-accent)', outlineOffset: '-2px' }
     animation = target.animate?.(
       [ring, { ...ring, offset: 0.4 }, { ...ring, outlineColor: 'transparent' }],

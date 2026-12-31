@@ -332,9 +332,11 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .unified-pane-focus-rim-flash::before {
-    animation-timing-function: step-end;
+.unified-pane-focus-rim-flash {
+  @variant motion-reduce {
+    &::before {
+      animation-timing-function: step-end;
+    }
   }
 }
 
