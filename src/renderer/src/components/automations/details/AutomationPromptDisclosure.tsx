@@ -7,16 +7,9 @@ import { forceLayoutReflow } from '@/lib/overlay-interaction/force-layout-reflow
 import { useTranslate } from '@/i18n/use-translate'
 import { useClipboardTextCopyFeedback } from '@/hooks/clipboard/use-clipboard-text-copy-feedback'
 import { AUTOMATION_EDITOR_SECTION_LABEL_CLASS } from '../automation-page-parts'
+import { readPrefersReducedMotion } from '@/hooks/theme/usePrefersReducedMotion'
 
 const CLAMP_LINES = 8
-
-function prefersReducedMotion(): boolean {
-  return (
-    typeof window !== 'undefined' &&
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  )
-}
 
 export function AutomationPromptDisclosure({ prompt }: { prompt: string }): React.JSX.Element {
   const t = useTranslate()
@@ -86,7 +79,7 @@ export function AutomationPromptDisclosure({ prompt }: { prompt: string }): Reac
       : (clampedHeightRef.current ?? fallbackClamped)
 
     if (
-      prefersReducedMotion() ||
+      readPrefersReducedMotion() ||
       fromHeight <= 0 ||
       toHeight <= 0 ||
       Math.abs(fromHeight - toHeight) < 1
@@ -130,7 +123,7 @@ export function AutomationPromptDisclosure({ prompt }: { prompt: string }): Reac
   const toggleExpanded = (): void => {
     const nextExpanded = !expanded
     const currentHeight = bodyRef.current?.getBoundingClientRect().height ?? 0
-    const willAnimate = currentHeight > 0 && !prefersReducedMotion()
+    const willAnimate = currentHeight > 0 && !readPrefersReducedMotion()
     if (willAnimate) {
       pendingFromHeightRef.current = currentHeight
     }

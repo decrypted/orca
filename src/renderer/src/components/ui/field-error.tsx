@@ -1,6 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useState } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
 import { CollapsePresence } from './collapse'
+import { readPrefersReducedMotion } from '@/hooks/theme/usePrefersReducedMotion'
 
 const FIELD_ERROR_CLOSE_MS = 200
 
@@ -48,13 +49,9 @@ export function useFieldError(
     if (open || !present) {
       return
     }
-    const reducedMotion =
-      typeof window !== 'undefined' &&
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const timer = window.setTimeout(
       () => setPresent(false),
-      reducedMotion ? 0 : FIELD_ERROR_CLOSE_MS
+      readPrefersReducedMotion() ? 0 : FIELD_ERROR_CLOSE_MS
     )
     return () => window.clearTimeout(timer)
   }, [open, present])
