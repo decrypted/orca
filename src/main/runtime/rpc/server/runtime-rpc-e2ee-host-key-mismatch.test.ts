@@ -268,7 +268,10 @@ it('returns to the paired server by itself after its guessed tunnel port reached
       remotePort: guessed.port
     }
   })
-  const store: Store = Object.assign(Object.create(null), { getSshTargets: () => [] })
+  const store: Store = Object.assign(Object.create(null), {
+    getSshTargets: () => [],
+    getSettings: () => ({})
+  })
   void startSavedRuntimeEnvironments(store, () => {}).catch(() => {})
   cleanups.push(async () => {
     await disconnectRuntimeEnvironmentForUser(id, {
