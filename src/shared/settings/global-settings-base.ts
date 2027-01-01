@@ -73,6 +73,7 @@ import type { DefaultWorktreeHostSettings } from '../execution-host/default-work
 import type { PairingInterfaceSettings } from '../remote-runtime/pairing/pairing-interface-settings'
 import type { CustomAcpAgentsSettings } from '../acp/custom-acp-agents'
 import type { CustomCliAgentsSettings } from '../agent-launch/custom-cli-agents'
+import type { PortDetectionSettings } from '../workspace/ports/port-detection-settings'
 
 type DesktopWindowSettings = {
   /** Windows/Linux: close (X) hides to tray instead of quitting; Linux falls back to minimizing if no tray host is confirmed. */
@@ -139,6 +140,7 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
   WorkspaceCleanupPolicySettings &
   PRAutoRefreshSettings &
   GiteaGlobalSettings &
+  PortDetectionSettings &
   ManagedAccountNameSettings &
   NewTabMenuSettings &
   UiLanguageSettings &

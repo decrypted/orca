@@ -22,6 +22,7 @@ import {
   PlainTerminalsProperty
 } from '../../threads/unified/UnifiedSidebarOptionItems'
 import { AgentModelProperty } from './worktree-card-option-items'
+import { isPortDetectionEnabled } from '#shared/workspace/ports/port-detection-settings'
 
 const TRACKERS = ['issue', 'linear-issue', 'jira-issue'] as const satisfies CardDisplayChoiceId[]
 const MORE_DETAILS = ['ports', 'host', 'automation', 'cli'] as const satisfies CardDisplayChoiceId[]
@@ -129,6 +130,8 @@ export function WorktreeCardDisplayMenuItem({
   )
   const notGroupedByProject = useAppStoreKey('groupBy', (groupBy) => groupBy !== 'repo')
   const multipleProjects = useAppStoreKey('repos', hasMultipleVisibleProjects)
+  // Why: hide Ports rather than unselect it, so turning detection back on restores the saved choice.
+  const portDetectionEnabled = useAppStoreKey('settings', isPortDetectionEnabled)
   const identityScope = useAppStoreFields(
     ['projectGroups', 'repos', 'folderWorkspaces'],
     selectWorktreeCardIdentityScope
@@ -190,7 +193,7 @@ export function WorktreeCardDisplayMenuItem({
               ))}
             </Section>
             <Section label={t('sidebar.cardDisplay.details', 'Details')}>
-              {MORE_DETAILS.map((id) => (
+              {MORE_DETAILS.filter((id) => portDetectionEnabled || id !== 'ports').map((id) => (
                 <PropertyRow key={id} id={id} label={label} />
               ))}
             </Section>

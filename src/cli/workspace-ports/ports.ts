@@ -129,7 +129,8 @@ async function scanPortsOnWorkspaceHost(
 ): Promise<RuntimeRpcSuccess<WorkspacePortHostScanResult>> {
   try {
     return await client.call('workspacePorts.scanHost', {
-      worktree: selector
+      worktree: selector,
+      ignorePortDetectionSetting: true
     })
   } catch (error) {
     if (isMethodMissing(error, HOSTS_BEFORE.v1_4_228)) {

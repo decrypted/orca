@@ -48,7 +48,9 @@ export const WORKSPACE_PORT_METHODS = [
     callers: { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none' } },
     params: WorkspacePortScanHostParams,
     handler: async (params, { runtime }): Promise<RpcResultByMethod['workspacePorts.scanHost']> =>
-      runtime.parts.commands.workspacePorts.scanOnHost(params.worktree)
+      runtime.parts.commands.workspacePorts.scanOnHost(params.worktree, {
+        ignorePortDetectionSetting: params.ignorePortDetectionSetting === true
+      })
   }),
   defineMethod({
     name: 'workspacePorts.killHost',
