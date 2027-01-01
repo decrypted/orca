@@ -1,5 +1,10 @@
 import type { Repo } from '#shared/repository/repo-types'
 import type { HiddenProjects } from '#shared/project/catalog/hidden-projects'
+import {
+  projectGroupRowHider,
+  type ProjectGroupFilter
+} from '#shared/project/groups/project-group-filter'
+import { withProjectGroupHidden } from '#shared/sidebar-list/selection/project-group-row-facts'
 import type { TerminalTab } from '#shared/workspace-layout/terminal-tab-types'
 import type { WorktreeLineage } from '#shared/worktree/lineage-types'
 import type { Worktree } from '#shared/worktree/types'
@@ -52,6 +57,7 @@ export type VisibleWorktreeOptions = {
   alwaysShowDefaultBranchWorkspace?: boolean
   repoMap: Map<string, Repo>
   hiddenProjects: HiddenProjects
+  projectGroupFilter: ProjectGroupFilter
   workspaceHostScope: ExecutionHostScope
   visibleWorkspaceHostIds?: readonly ExecutionHostId[] | null
   defaultHostId: ExecutionHostId
@@ -128,7 +134,11 @@ export function computeVisibleWorktrees(
     botListedWorktreeIdentities: opts.botListedWorktreeIdentities,
     rankOf: (worktree) => rankByKey.get(keyOf(worktree)),
     filters: sidebarWorkspaceRowFilters(opts),
-    facts: buildDesktopWorkspaceRowFactReader(opts),
+    // A hidden group's rows read as a hidden project's (same lineage and reveal rules).
+    facts: withProjectGroupHidden(
+      buildDesktopWorkspaceRowFactReader(opts),
+      projectGroupRowHider(opts.projectGroupFilter, (id) => opts.repoMap.get(id))
+    ),
     worktreeLineageById: opts.worktreeLineageById,
     lineageParentIdentities: opts.lineageParentIdentities,
     isFolderProjectAnchor: opts.hiddenProjects.isFolderProjectAnchor,

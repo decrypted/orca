@@ -1,4 +1,5 @@
 import type { VisibleWorktreeOptions } from '@/lib/workspace/sidebar-visibility/compute-visible-worktrees'
+import { haveSameProjectScope } from './visible-project-scope'
 
 function sameOptionalStringList(
   a: readonly string[] | undefined,
@@ -37,8 +38,7 @@ export function haveSameVisibleOptions(
     a.hideWorkspacesFromOtherDevices === b.hideWorkspacesFromOtherDevices &&
     a.pairedDeviceIdsByEnvironment === b.pairedDeviceIdsByEnvironment &&
     a.alwaysShowDefaultBranchWorkspace === b.alwaysShowDefaultBranchWorkspace &&
-    a.repoMap === b.repoMap &&
-    a.hiddenProjects === b.hiddenProjects &&
+    haveSameProjectScope(a, b) &&
     a.workspaceHostScope === b.workspaceHostScope &&
     a.visibleWorkspaceHostIds === b.visibleWorkspaceHostIds &&
     a.defaultHostId === b.defaultHostId &&

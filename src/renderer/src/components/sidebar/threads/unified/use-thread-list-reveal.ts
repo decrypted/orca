@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { revealRepoInProjectFilter } from '@/lib/workspace/sidebar-visibility/project-filter-reveal'
+import { revealInSidebarProjectGroupFilter } from '@/lib/workspace/sidebar-visibility/project-group-filter-selection'
 import { useAppStore } from '@/store'
 import { appStoreActions } from '@/store/actions'
 import type {
@@ -210,12 +211,17 @@ export function useThreadListReveal({
   const revealFilteredWorkspace = useCallback(
     (worktree: Worktree): void => {
       const state = useAppStore.getState()
-      if (projectGroupIdFromRepoId(worktree.repoId) === null) {
+      const folderGroupId = projectGroupIdFromRepoId(worktree.repoId)
+      if (folderGroupId === null) {
         revealRepoInProjectFilter(state, worktree.repoId)
       } else {
         // No project to add: the filter leaves out every folder.
         state.setFilterRepoIds([])
       }
+      revealInSidebarProjectGroupFilter(
+        state,
+        folderGroupId === null ? repoOf(worktree) : { projectGroupId: folderGroupId }
+      )
       revealHostInHostFilter(state, getWorktreeExecutionHostId(worktree, repoOf(worktree)))
     },
     [repoOf]
@@ -231,7 +237,7 @@ export function useThreadListReveal({
     worktreeMap: useWorktreeMap(),
     worktrees: useAllWorktrees(),
     folderWorkspaces: useAppStoreFields(['folderWorkspaces'], selectFolderWorkspaces),
-    hasFilters: list.projectFilter || list.hostIds !== null,
+    hasFilters: list.projectFilter || list.groupFilter || list.hostIds !== null,
     revealWorkspaceFilters: revealFilteredWorkspace
   })
 
