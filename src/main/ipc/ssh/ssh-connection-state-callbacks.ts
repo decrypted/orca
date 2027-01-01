@@ -16,6 +16,7 @@ import { recordSshSignInRequirement } from './ssh-sign-in-requirement'
 import { restoreManagedHostPortForwards } from '../../ssh/port-forwarding/ssh-managed-port-forward-restore'
 import { requestCredential } from './ssh-passphrase'
 import { broadcastSshState } from '../../ssh/application/ssh-renderer-broadcast'
+import { holdRemoteHostWhoseSessionEnded } from '../../ssh/application/remote-host-auto-connect-hold'
 
 function handleSshConnectionStateChange(targetId: string, state: SshConnectionState): void {
   if (state.status === 'connected') {
@@ -39,6 +40,7 @@ function handleSshConnectionStateChange(targetId: string, state: SshConnectionSt
     return
   }
   broadcastSshState(targetId, state)
+  holdRemoteHostWhoseSessionEnded(targetId, state.status)
   // An explicit connect restores through its own publish; this covers a transport that recovered.
   if (state.status === 'connected') {
     void restoreManagedHostPortForwards(targetId)

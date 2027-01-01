@@ -5,6 +5,7 @@ import type {
 } from './subscriptions/runtime-environment-subscription-setup'
 import { getRuntimeEnvironmentRegistryRoot } from './catalog/runtime-environment-registry-root'
 import { listEnvironments } from '#shared/remote-runtime/host-store/runtime-environment-store'
+import { isRemoteHostAutoConnectEnabled } from '#shared/remote-runtime/ssh/remote-host-auto-connect-settings'
 import type { Store } from '../../persistence/loading-store/store'
 import { isRuntimeEnvironmentManuallyDisconnected } from './connectivity/runtime-environment-manual-disconnect'
 import {
@@ -234,7 +235,9 @@ export async function startSavedRuntimeEnvironments(
   })
   const launchReady = (async () => {
     await hostInitialization
-    await holdLaunchReconnectOptOuts(store.getSshTargets?.() ?? [])
+    await holdLaunchReconnectOptOuts(store.getSshTargets?.() ?? [], {
+      autoConnect: isRemoteHostAutoConnectEnabled(store.getSettings())
+    })
   })()
   stopPreferenceWatch = watchRuntimeEnvironmentPreference(store, getUserDataPath(), async () => {
     if (!isCurrent()) {
