@@ -625,10 +625,12 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .rich-markdown-page-starter-preview :is(label, .rich-markdown-cell-checkbox) {
+  :where(:root:not([data-reduce-motion]))
+    .rich-markdown-page-starter-preview
+    :is(label, .rich-markdown-cell-checkbox) {
     animation: rich-markdown-page-starter-word 400ms ease-out both;
   }
-  .rich-markdown-page-starter-preview li::marker {
+  :where(:root:not([data-reduce-motion])) .rich-markdown-page-starter-preview li::marker {
     animation: rich-markdown-page-starter-marker 400ms ease-out both;
     animation-delay: inherit;
   }
