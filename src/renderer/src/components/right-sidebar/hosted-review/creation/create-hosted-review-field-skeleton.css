@@ -32,3 +32,8 @@
     display: none;
   }
 }
+/* The Reduce motion setting; this file is imported outside main.css, which owns motion-reduce. */
+:where(:root[data-reduce-motion]) [data-composer-field-skeleton-bar]::after {
+  animation: none;
+  display: none;
+}

@@ -255,7 +255,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .pane-preview-flash::after {
+  :where(:root:not([data-reduce-motion])) .pane-preview-flash::after {
     animation: pane-preview-fade 1s ease-out forwards;
   }
 }
@@ -305,9 +305,11 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .pane-focus-rim-flash::before {
-    animation: none;
+.pane-focus-rim-flash {
+  @variant motion-reduce {
+    &::before {
+      animation: none;
+    }
   }
 }
 
@@ -356,9 +358,11 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .unified-pane-focus-rim-flash::before {
-    animation-timing-function: step-end;
+.unified-pane-focus-rim-flash {
+  @variant motion-reduce {
+    &::before {
+      animation-timing-function: step-end;
+    }
   }
 }
 
@@ -781,11 +785,11 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  :is(.pane-title-close, .pane-tab-close) .lucide-x {
+  :where(:root:not([data-reduce-motion])) :is(.pane-title-close, .pane-tab-close) .lucide-x {
     transition: scale 160ms ease-out;
   }
 
-  :is(.pane-title-close, .pane-tab-close):active .lucide-x {
+  :where(:root:not([data-reduce-motion])) :is(.pane-title-close, .pane-tab-close):active .lucide-x {
     scale: 0.9;
     transition-duration: 80ms;
   }
@@ -829,32 +833,35 @@ button:enabled:is(:hover, :focus-visible) > .pane-expansion-icon[data-expanded='
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .pane-expansion-icon {
+  :where(:root:not([data-reduce-motion])) .pane-expansion-icon {
     transition:
       color 140ms ease-out,
       background-color 140ms ease-out,
       opacity 140ms ease-out;
   }
 
-  .pane-expansion-icon > svg {
+  :where(:root:not([data-reduce-motion])) .pane-expansion-icon > svg {
     transition:
       opacity 140ms ease-in-out,
       scale 160ms ease-out;
   }
 
-  :where(button:enabled:is(:hover, :focus-visible), [role='menuitem'][data-highlighted])
+  :where(:root:not([data-reduce-motion]))
+    :where(button:enabled:is(:hover, :focus-visible), [role='menuitem'][data-highlighted])
     > .pane-expansion-icon[data-expanded='true']
     > svg {
     scale: 0.92;
   }
 
-  button:enabled:active > .pane-expansion-icon > svg {
+  :where(:root:not([data-reduce-motion])) button:enabled:active > .pane-expansion-icon > svg {
     scale: 0.84;
     transition-duration: 80ms;
   }
 
   @starting-style {
-    :is([data-tab-id], .titlebar-icon-button) .pane-expansion-icon {
+    :where(:root:not([data-reduce-motion]))
+      :is([data-tab-id], .titlebar-icon-button)
+      .pane-expansion-icon {
       opacity: 0;
     }
   }

@@ -3,6 +3,7 @@ import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover'
 import { MENU_SURFACE_CLASS } from '@/components/ui/menu-surface'
 import { cn } from '@/lib/class-names'
 import { handleModelPickerSetupEnter } from './AgentModelPickerSetup'
+import { readPrefersReducedMotion } from '@/hooks/theme/usePrefersReducedMotion'
 
 const CARD_ALIGN_OFFSET = -6
 const CARD_VIEWPORT_PADDING = 8
@@ -49,8 +50,7 @@ function syncSetupCardPosition(
   // Level with the menu's own bottom edge, unless the card is the taller one.
   const menuY = Math.max(rootRect.top - 1, rootRect.bottom + 1 - cardHeight) - originTop
   const y = Math.round(Math.max(minY, Math.min(rawY, maxY, menuY)))
-  const shouldSlide =
-    animate && wasVisible.current && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const shouldSlide = animate && wasVisible.current && !readPrefersReducedMotion()
   card.style.transition = shouldSlide ? CARD_SLIDE_TRANSITION : CARD_FADE_TRANSITION
   card.style.transform = `translate3d(0, ${y}px, 0)`
   wasVisible.current = true

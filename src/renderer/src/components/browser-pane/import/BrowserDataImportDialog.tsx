@@ -25,6 +25,7 @@ import { moveSourceFocus } from './BrowserImportLayout'
 import { browserImportTargetKey, useBrowserImportSources } from './use-browser-import-sources'
 import { useBrowserImportFolder } from './use-browser-import-folder'
 import { fileSource, useBrowserDataImport } from './use-browser-data-import'
+import { readPrefersReducedMotion } from '@/hooks/theme/usePrefersReducedMotion'
 
 export type BrowserDataImportDialogProps = {
   open: boolean
@@ -90,7 +91,7 @@ function animateDialogSize(dialog: HTMLElement, content: HTMLElement) {
     from += (to - from) * progress
     to = next
     cancel()
-    if (motion.matches || !from || !to) {
+    if (readPrefersReducedMotion() || !from || !to) {
       return
     }
     const ratio = from / to
@@ -132,11 +133,7 @@ function ImportView({ step, children }: { step: string; children: React.ReactNod
       return
     }
     focusStep(content)
-    if (
-      step === 'results' ||
-      step === 'running' ||
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
+    if (step === 'results' || step === 'running' || readPrefersReducedMotion()) {
       return
     }
     const back =
