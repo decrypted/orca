@@ -5,6 +5,7 @@ import {
   selectProjectGroupFilter
 } from '@/lib/workspace/sidebar-visibility/project-group-filter-selection'
 import { useAppStoreFields } from '@/store/use-app-store-keys'
+import { isRepoHiddenFromProjects } from '#shared/project/catalog/hidden-projects'
 import {
   withoutHiddenProjectGroups,
   type ProjectGroupFilter
@@ -20,7 +21,7 @@ type ThreadGroupFilter = {
   groupFilter: ProjectGroupFilter['active']
 }
 
-/** The project-group filter as the thread list applies it, to threads and to headings. */
+/** The project-group filter as the thread list applies it, to threads (with hidden projects) and to headings. */
 export function useThreadGroupFilter(
   repos: readonly Repo[],
   allProjectGroups: readonly ProjectGroup[]
@@ -32,7 +33,8 @@ export function useThreadGroupFilter(
       filter
     )
     return {
-      isHidden: (thread) => isInHiddenProjectGroup(filter, thread),
+      isHidden: (thread) =>
+        isRepoHiddenFromProjects(thread.repo) || isInHiddenProjectGroup(filter, thread),
       listed: shown.repos,
       projectGroups: shown.projectGroups,
       groupFilter: filter.active

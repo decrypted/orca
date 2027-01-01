@@ -211,6 +211,7 @@ export function showWorktreeCreationError(
     status: 'error',
     error: notice.title,
     errorHelp: notice.description,
+    outcomeUnknown: error.outcomeUnknown,
     ...(request ? { request } : {})
   })
   if (selected) {
